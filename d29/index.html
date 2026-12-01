@@ -232,19 +232,20 @@ var SCENE = prog(VS, [
 '        vec3 vd=normalize(mix(rd0,d,0.36)); float cz=max(0.30,dot(vd,-nN));',
 '        vec2 base=fo+vec2(dot(p-fc,fu),-dot(p-fc,fv)); vec2 shf=vec2(dot(vd,fu),-dot(vd,fv))/cz;',
 '        vec2 ub=base+shf*0.16; float db=texture2D(uDepth,(cell+mir(ub))/3.0).g;',
-'        ub=base+shf*(0.05+0.22*(1.0-db)); db=texture2D(uDepth,(cell+mir(ub))/3.0).g; ub=base+shf*(0.05+0.22*(1.0-db)); db=texture2D(uDepth,(cell+mir(ub))/3.0).g; ub=base+shf*(0.05+0.22*(1.0-db));',
+'        ub=base+shf*(0.05+0.15*(1.0-db)); db=texture2D(uDepth,(cell+mir(ub))/3.0).g; ub=base+shf*(0.05+0.15*(1.0-db)); db=texture2D(uDepth,(cell+mir(ub))/3.0).g; ub=base+shf*(0.05+0.15*(1.0-db));',
 '        vec2 uv=base+shf*0.10; float dp=texture2D(uDepth,(cell+mir(uv))/3.0).r;',
-'        uv=base+shf*(0.05+0.22*(1.0-dp)); dp=texture2D(uDepth,(cell+mir(uv))/3.0).r; uv=base+shf*(0.05+0.22*(1.0-dp)); dp=texture2D(uDepth,(cell+mir(uv))/3.0).r; uv=base+shf*(0.05+0.22*(1.0-dp));',
+'        uv=base+shf*(0.05+0.15*(1.0-dp)); dp=texture2D(uDepth,(cell+mir(uv))/3.0).r; uv=base+shf*(0.05+0.15*(1.0-dp)); dp=texture2D(uDepth,(cell+mir(uv))/3.0).r; uv=base+shf*(0.05+0.15*(1.0-dp));',
 '        float ma=smoothstep(0.42,0.96,texture2D(uDepth,(cell+mir(uv))/3.0).b); float hol=smoothstep(0.02,0.30,texture2D(uDepth,(cell+mir(ub))/3.0).b);',
-'        float dqb=smoothstep(0.10,0.42,db); float dq=mix(dqb,1.0,ma); uv=mir(uv); ub=mir(ub); vec2 auv=(cell+uv)/3.0; vec2 buv=(cell+ub)/3.0;',
+'        float dqb=mix(smoothstep(0.10,0.42,db),1.0,0.62); float dq=mix(dqb,1.0,ma); uv=mir(uv); ub=mir(ub); vec2 auv=(cell+uv)/3.0; vec2 buv=(cell+ub)/3.0;',
 '        float face=(uR*nN).y; float w=smoothstep(0.925,0.993,face)*uRsv;',
-'        float lod0=max(5.5*(1.0-w),6.0*(1.0-uRsv)); float lod=lod0+(1.0-dq)*1.2*w; float lodb=lod0+(1.0-dqb)*1.2*w;',
+'        float lod0=max(5.5*(1.0-w),6.0*(1.0-uRsv)); float lay=smoothstep(1.6,0.35,lod0); dq=mix(dqb,1.0,ma*lay); float lod=lod0+(1.0-dq)*1.2*w; float lodb=lod0+(1.0-dqb)*1.2*w;',
 '        float wall=smoothstep(0.0,0.11,tN-tN2);',
 '        vec3 bgc=mix(texture2D(uSharp,buv,min(lodb,4.5)*uLk).rgb,texture2D(uBgA,buv,min(lodb,4.5)*0.8).rgb,hol);',
 '        bgc*=mix(0.62+0.38*wall,0.86+0.14*wall,dqb); bgc=mix(bgc,bgc*0.88+vec3(0.05,0.06,0.06),(1.0-dqb)*0.4);',
 '        vec3 fgc=texture2D(uSharp,auv,min(lod0,4.5)*uLk).rgb*(0.86+0.14*wall);',
 '        vec3 sof=texture2D(uSoft,auv).rgb; sof*=mix(0.62+0.38*wall,0.86+0.14*wall,dq); sof=mix(sof,sof*0.88+vec3(0.05,0.06,0.06),(1.0-dq)*0.4);',
-'        vec3 ph=mix(mix(bgc,fgc,ma),sof,smoothstep(3.2,5.2,lod));',
+'        vec3 one=texture2D(uSharp,auv,min(lod,4.5)*uLk).rgb*mix(0.62+0.38*wall,0.86+0.14*wall,dq);',
+'        vec3 ph=mix(mix(one,mix(bgc,fgc,ma),lay),sof,smoothstep(3.2,5.2,lod));',
 '        ph+=vec3(1.0,0.95,0.88)*0.09*w*smoothstep(0.22,0.0,abs(fract(uv.x*0.6+uv.y*0.3-uTime*0.03)-0.5));',
 '        float al=mix(0.20,0.78+0.17*w,uRsv);',
 '        gem=gem*(1.0-al)+ph*al+max(gem-0.95,0.0)*0.14*al+refl*F*0.25*al;',
@@ -397,7 +398,7 @@ var BIG = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096 && !(navigator.deviceMemo
 var atlas = document.createElement('canvas'); atlas.width = atlas.height = ATL; var ax = atlas.getContext('2d');
 var soft = document.createElement('canvas'); soft.width = soft.height = SC * 3; var sx = soft.getContext('2d');
 var texSharp = mkTex(), texSoft = mkTex(), texDepth = mkTex(), dirty = true;
-var MASKS = ['d/1.png','d/2.png','d/3.png','d/4.png','d/5.png','d/6.png','d/7.png','d/8.png','d/9.png'], DC = 448, BGN = 2048;
+var MASKS = ['d/1.png','d/2.png','d/3.png','d/4.png','d/5.png','d/6.png','d/7.png','d/8.png','d/9.png'], DC = 640, BGN = 2048;
 var bgC = document.createElement('canvas'); bgC.width = bgC.height = BGN; var bgx_ = bgC.getContext('2d'); bgx_.fillStyle = '#808080'; bgx_.fillRect(0, 0, BGN, BGN); var texBgA = gl.createTexture(), bgDirty = true;
 [1,2,3,4,5,6,7,8,9].forEach(function (n, i) { var im = new Image(); im.onload = function () { bgx_.drawImage(im, (i % 3) * BGN / 3, Math.floor(i / 3) * BGN / 3, BGN / 3, BGN / 3); bgDirty = true; dirty = true; }; im.src = 'b/' + n + '.jpg'; });
 var depthC = document.createElement('canvas'); depthC.width = depthC.height = DC * 3; var dx_ = depthC.getContext('2d'); dx_.fillStyle = '#808000'; dx_.fillRect(0, 0, DC * 3, DC * 3);
@@ -462,7 +463,7 @@ function fromPoint(e) { var bx = cv.getBoundingClientRect(); target = clampLen([
 var asked = false, DO = window.DeviceOrientationEvent, needAsk = DO && typeof DO.requestPermission === 'function';
 if (DO && !needAsk) window.addEventListener('deviceorientation', onOri, true);
 /* 축하 컨페티: 좌우에서 쏘아 올려 흩날리다 떨어짐. 깊이 d: 0 = 반지보다 뒤(작고 또렷) · .45 = 반지 깊이(또렷) · 1 = 눈앞(크고 흐림) */
-var cfC = null, cfX = null, cfP = [], cfOn = false, cfT = 0, cfS = null;
+var cfC = null, cfX = null, cfP = [], cfOn = false, cfT = 0, cfS = null, cfCalm = 0;
 function cfSprites() { var out = [], bl = [0, 1.6, 4, 8, 13]; for (var k = 0; k < bl.length; k++) for (var rd = 0; rd < 2; rd++) { var c = document.createElement('canvas'); c.width = c.height = 96; var x = c.getContext('2d');
     x.shadowColor = '#fff'; x.shadowBlur = bl[k]; x.shadowOffsetX = 200; x.fillStyle = '#fff'; x.translate(-200, 0);
     if (rd) { x.beginPath(); x.arc(48, 48, 11, 0, 6.2832); x.fill(); } else x.fillRect(48 - 15, 48 - 9, 30, 18);
@@ -716,7 +717,7 @@ function frame(now) {
   var br = Math.max(0, Math.sin(time * .47) + .6 * Math.sin(time * .83 + 1.3) + .35 * Math.sin(time * 1.9 + .4) - .55); br = br * br;   // 가만히 있어도 초점이 살짝 풀렸다 맞음
   var spd = Math.min(1, Math.hypot(target[0] - cur[0], target[1] - cur[1]) * 2.2); glint += (spd - glint) * (spd > glint ? .25 : .04);
   var hunt = Math.pow(Math.sin(Math.PI * Math.min(1, p * 1.08)), 2), kpx = W / 780;
-  var ft = (time + 6.4) % 9.5, brI = ft < 1.6 ? Math.pow(Math.sin(Math.PI * ft / 1.6), 2) : 0, ft2 = (time + 1.2) % 23, brJ = ft2 < 1.0 ? .4 * Math.pow(Math.sin(Math.PI * ft2), 2) : 0; brI = Math.max(brI, brJ);            // 첫 장면: 초점이 천천히 크게 풀렸다 돌아옴
+  var ft = (time + 6.4) % 9.5, brI = ft < 1.6 ? Math.pow(Math.sin(Math.PI * ft / 1.6), 2) : 0, ft2 = (time + 1.2) % 23, brJ = ft2 < 1.0 ? .4 * Math.pow(Math.sin(Math.PI * ft2), 2) : 0; brI = Math.max(brI, brJ); cfCalm += ((cfOn ? 1 : 0) - cfCalm) * (cfOn ? .3 : .02); brI *= 1 - cfCalm;            // 첫 장면: 초점이 천천히 크게 풀렸다 돌아옴
   var blur = (0.42 + 11 * brI + 16 * Math.exp(-time * 1.5)) * (1 - e) + (0.35 + 1.0 * br) * e + 7 * hunt;
   gl.bindFramebuffer(gl.FRAMEBUFFER, fboC); gl.viewport(0, 0, FW, FH); gl.useProgram(PRE.p); gl.enableVertexAttribArray(PRE.a); gl.vertexAttribPointer(PRE.a, 2, gl.FLOAT, false, 0, 0);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTexs[flip]); gl.uniform1i(PRE.u('uTex'), 0); gl.uniform2f(PRE.u('uPx'), 1 / W, 1 / H); gl.uniform1f(PRE.u('uRad'), blur * kpx * .82); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
