@@ -41,7 +41,7 @@
 (function () {
 'use strict';
 var PHOTOS = ['p/1.jpg','p/2.jpg','p/3.jpg','p/4.jpg','p/5.jpg','p/6.jpg','p/7.jpg','p/8.jpg','p/9.jpg','p/10.jpg']; // 10번째는 크게 보기에서만 · 0 = 가운데 큰 면
-var FOCUS = [[.52,.37],[.54,.31],[.54,.30],[.535,.31],[.485,.33],[.50,.38],[.43,.33],[.46,.24],[.545,.30]]; // 사진마다 면 가운데에 올 자리(얼굴 쪽)
+var FOCUS = [[.52,.37],[.54,.43],[.54,.43],[.535,.43],[.485,.44],[.50,.43],[.43,.44],[.46,.34],[.545,.43]]; // 사진마다 면 가운데에 올 자리(얼굴 쪽)
 var ZOOM = [1,1,1,1,1,1,1,1,1];
 
 (function () { var q = new URLSearchParams(location.search).get('fo'); if (q) { var a = q.split(',').map(Number); for (var i = 0; i < 9; i++) if (a[i * 2] > 0) FOCUS[i] = [a[i * 2], a[i * 2 + 1]]; } })();
@@ -94,9 +94,9 @@ for (k = 0; k < 8; k++) { var Lp = pol(rL, 45 * k + 22.5, yL), Mb = pol(1, 45 * 
 var NP = planes.length; // 73
 
 /* 사진이 놓이는 면 9개 (테이블 + 큰 마름모 8) */
-var rK = 0.685, yK = (hK - sC * rK) / cC;
+var Q0 = new URLSearchParams(location.search); var rK = 0.685, yK = (hK - sC * rK) / cC;
 var fcenter = [[0, yT, 0]], fsize = [[0.80, 1.20]], fext = [[.385, .385]];
-for (k = 0; k < 8; k++) { fcenter.push(pol(rK, 45 * k, yK)); fsize.push([0.62, 0.93]); fext.push([.265, .385]); }
+for (k = 0; k < 8; k++) { fcenter.push(pol(rK, 45 * k, yK)); fsize.push([+Q0.get('fw') || 0.40, (+Q0.get('fw') || 0.40) * 1.5]); fext.push([.13, .26]); }   // 화면에 실제로 보이는 넓이에 사진을 맞춤
 var uFC = new Float32Array(27), uFU = new Float32Array(27), uFV = new Float32Array(27), uFO = new Float32Array(18);
 function setAxes(psi) { // 다 열렸을 때 사진이 화면에서 똑바로 서도록
   var Ry = rotY(psi), RyT = rotY(-psi);
@@ -177,6 +177,7 @@ var SCENE = prog(VS, [
 '  float bead=length(vec2(r-0.20,p.y+1.07))-0.062;',
 '  float base=length((p-vec3(0.0,-1.16,0.0))*vec3(1.0,1.5,1.0))-0.24;',
 '  return min(smin(smin(pr,cup,0.04),bead,0.03),smin(base,band,0.26)); }',
+'vec2 mir(vec2 u){ return clamp(1.0-abs(1.0-mod(u,2.0)),0.008,0.992); }',
 'float sdGemA(vec3 p){ float r=length(p.xz); return max(max(0.6528*r-0.7576*p.y-0.6699,0.5150*r+0.8572*p.y-0.5343),p.y-0.4011); }',
 'void main(){',
 '  vec2 s=vU*2.0-1.0+uJit; s.x*=uA;',
@@ -226,9 +227,9 @@ var SCENE = prog(VS, [
 '        vec2 cell=vec2(mod(fi,3.0),floor(fi/3.0+0.001));',
 '        vec3 vd=normalize(mix(rd0,d,0.36)); float cz=max(0.30,dot(vd,-nN));',
 '        vec2 base=fo+vec2(dot(p-fc,fu),-dot(p-fc,fv)); vec2 shf=vec2(dot(vd,fu),-dot(vd,fv))/cz;',
-'        vec2 uv=base+shf*0.16; float dp=texture2D(uDepth,(cell+clamp(uv,0.01,0.99))/3.0).r;',
-'        uv=base+shf*(0.05+0.22*(1.0-dp)); dp=texture2D(uDepth,(cell+clamp(uv,0.01,0.99))/3.0).r;',
-'        uv=base+shf*(0.05+0.22*(1.0-dp)); dp=texture2D(uDepth,(cell+clamp(uv,0.01,0.99))/3.0).r; uv=base+shf*(0.05+0.22*(1.0-dp)); float dq=smoothstep(0.10,0.42,dp); uv=clamp(uv,0.008,0.992); vec2 auv=(cell+uv)/3.0;',
+'        vec2 uv=base+shf*0.16; float dp=texture2D(uDepth,(cell+mir(uv))/3.0).r;',
+'        uv=base+shf*(0.05+0.22*(1.0-dp)); dp=texture2D(uDepth,(cell+mir(uv))/3.0).r;',
+'        uv=base+shf*(0.05+0.22*(1.0-dp)); dp=texture2D(uDepth,(cell+mir(uv))/3.0).r; uv=base+shf*(0.05+0.22*(1.0-dp)); float dq=smoothstep(0.10,0.42,dp); uv=mir(uv); vec2 auv=(cell+uv)/3.0;',
 '        float face=(uR*nN).y; float w=smoothstep(0.925,0.993,face)*uRsv;',
 '        float lod=max(5.5*(1.0-w),6.0*(1.0-uRsv))+(1.0-dq)*1.2*w;',
 '        vec3 shp=texture2D(uSharp,auv,min(lod,4.5)*uLk).rgb; vec3 sof=texture2D(uSoft,auv).rgb;',
