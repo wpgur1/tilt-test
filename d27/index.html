@@ -549,7 +549,7 @@ vw.addEventListener('pointerup', vUp); vw.addEventListener('pointercancel', vUp)
     c.style.left = im.offsetLeft + 'px'; c.style.top = im.offsetTop + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px';
     if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; g.viewport(0, 0, pw, ph); } return true; }
   function show(first) { if (dead) return; var i = vi, my = ++token; ready = -1; k = 0; c.style.display = 'none'; if (first) { t0 = [target[0], target[1]]; tc = [0, 0]; }
-    img(PHOTOS[i], function (a) { img('d/' + (i + 1) + '.png', function (b) { img('b/' + (i + 1) + '.jpg', function (b2) { if (my !== token || dead) return;
+    img(PHOTOS[i], function (a) { img('d/' + (i + 1) + '.png?3', function (b) { img('b/' + (i + 1) + '.jpg?3', function (b2) { if (my !== token || dead) return;
       try { g.activeTexture(g.TEXTURE0); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, a); g.activeTexture(g.TEXTURE1); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, b); g.activeTexture(g.TEXTURE2); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, b2); } catch (er) { dead = true; return; }
       ready = i; }); }); });
     if (!running) { running = true; requestAnimationFrame(loop); } }
