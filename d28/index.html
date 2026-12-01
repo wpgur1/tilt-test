@@ -20,9 +20,9 @@
   #vw.on { opacity:1; pointer-events:auto; }
   #vtrack { position:absolute; top:0; left:0; right:0; bottom:0; will-change:transform; }
   .vs { position:absolute; top:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
-  .vs img { max-width:calc(100% - 92px); max-height:calc(100% - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); position:relative; will-change:transform; -webkit-user-drag:none; pointer-events:none; box-shadow:-1px -1px 0 rgba(88,78,60,.5), 1px 1px 0 rgba(255,255,255,.9), -2px -2px 4px rgba(88,78,60,.2); }
-  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background-color:#e6e2d6; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff' surfaceScale='.42' diffuseConstant='1.115'%3E%3CfeDistantLight azimuth='225' elevation='64'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23p)'/%3E%3C/svg%3E"); background-blend-mode:multiply; }
-  .vd { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+  .vs img { max-width:calc(100% - 92px); max-height:calc(100% - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); position:relative; will-change:transform; -webkit-user-drag:none; pointer-events:none; box-shadow:-1px -1px 0 rgba(88,78,60,.32), 1px 1px 0 rgba(255,255,255,.6), -2px -2px 4px rgba(88,78,60,.14); }
+  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#e5e0d3 url(paper.jpg) center / cover no-repeat; will-change:transform; }
+  .vd { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:visible; will-change:transform; }
   #vtrack.vin { animation:vin .95s cubic-bezier(.2,.7,.15,1) both; }
   @keyframes vin { from { filter:blur(16px) brightness(1.9) saturate(.6); } 55% { filter:blur(2px) brightness(1.15) saturate(.95); } to { filter:none; } }
   #vg { position:absolute; top:-30%; left:-30%; right:-30%; bottom:-30%; pointer-events:none; opacity:0; mix-blend-mode:screen;
@@ -30,7 +30,7 @@
   #vg.go { animation:vgl 1.05s ease-out both; }
   @keyframes vgl { from { transform:translateX(-70%); opacity:1; } to { transform:translateX(70%); opacity:0; } }
   #vx { position:absolute; top:calc(22px + env(safe-area-inset-top)); right:22px; width:48px; height:48px; border:0; background:none; color:#6f675b; font:200 30px/48px -apple-system,sans-serif; opacity:.8; z-index:2; }
-  #vn { position:absolute; left:0; right:0; text-align:center; font:11px -apple-system,sans-serif; letter-spacing:.32em; color:#7a7265; opacity:.9; pointer-events:none; }
+  #vn { position:absolute; left:0; right:0; text-align:center; font:19px 'Pinyon Script',cursive; letter-spacing:.06em; color:#6f675a; opacity:.9; pointer-events:none; will-change:transform; }
   #msg { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:0; right:0; text-align:center; font:12px -apple-system,sans-serif; opacity:.8; pointer-events:none; }
 </style>
 </head>
@@ -486,21 +486,29 @@ function vLoad(i) { if (i < 0 || i >= VN) return; var im = slides[i]; if (!im.da
 function vLayout(anim) { vtrack.style.transition = anim ? 'transform .32s cubic-bezier(.2,.8,.2,1)' : 'none';
   vtrack.style.transform = 'translate3d(' + (-vi * vw.clientWidth + vDrag) + 'px,' + vDragY + 'px,0)';
   var im = slides[vi]; im.style.transition = anim ? 'transform .25s ease' : 'none'; im.style.transform = 'translate3d(' + vX + 'px,' + vY + 'px,0) scale(' + vS + ')';
-  vn.textContent = (vi + 1) + ' / ' + VN; vFrame(); vp.style.opacity = (1 - Math.min(1, vDragY / 420)).toFixed(3); }
+  vn.textContent = (vi + 1) + ' / ' + VN; vFrame(); vn.style.fontFamily = "'" + FONT + "', cursive";
+  for (var q_ = 0; q_ < VN; q_++) { var sv_ = slides[q_].parentNode.querySelector('.vd'); if (sv_) { sv_.style.transition = q_ === vi ? im.style.transition : 'none'; sv_.style.transform = q_ === vi ? im.style.transform : ''; } }
+  vp.style.transition = vn.style.transition = im.style.transition; vp.style.transform = vn.style.transform = im.style.transform; vp.style.opacity = (1 - Math.min(1, vDragY / 420)).toFixed(3); }
 function vGo(i) { if (slides[vi]) slides[vi].style.transform = ''; vi = Math.max(0, Math.min(VN - 1, i)); vS = 1; vX = vY = vDrag = vDragY = 0; vLoad(vi); vLoad(vi - 1); vLoad(vi + 1); vLayout(true); }
 var vg = document.getElementById('vg'), vTimer = 0;
 /* 사진을 감싸는 엠보: 도드라진 띠 한 줄 + 네 점 꽃무늬 줄 */
 var vp = document.getElementById('vp'), NS = 'http://www.w3.org/2000/svg';
 function vDeco(i) { var im = slides[i]; if (!im || !im.offsetWidth) return; var bx = im.parentNode, W_ = bx.clientWidth, H_ = bx.clientHeight, x = im.offsetLeft, y = im.offsetTop, w = im.offsetWidth, h = im.offsetHeight, key = [W_, H_, x, y, w, h].join(',');
   var sv = bx.querySelector('.vd'); if (!sv) { sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'vd'); bx.insertBefore(sv, im); } if (sv.dataset.k === key) return; sv.dataset.k = key; sv.setAttribute('viewBox', '0 0 ' + W_ + ' ' + H_);
-  var SH = 'rgba(84,74,56,.34)', HI = 'rgba(255,255,255,.85)', o = '', g = 9, R = 'x="' + (x - g) + '" y="' + (y - g) + '" width="' + (w + 2 * g) + '" height="' + (h + 2 * g) + '" fill="none" stroke-width="2.6"';
-  o += '<rect ' + R + ' stroke="' + SH + '" transform="translate(.9,.9)"/><rect ' + R + ' stroke="' + HI + '" transform="translate(-.9,-.9)"/><rect ' + R + ' stroke="#e8e4d8"/>';
-  function dot(cx, cy) { return '<circle cx="' + (cx + .8).toFixed(1) + '" cy="' + (cy + .8).toFixed(1) + '" r="1.9" fill="' + SH + '"/><circle cx="' + (cx - .7).toFixed(1) + '" cy="' + (cy - .7).toFixed(1) + '" r="1.9" fill="' + HI + '"/><circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="1.7" fill="#e9e5d9"/>'; }
+  var o = '', g = 9, fid = 'em' + i;
+  o += '<defs><filter id="' + fid + '" filterUnits="userSpaceOnUse" x="0" y="0" width="' + W_ + '" height="' + H_ + '" color-interpolation-filters="sRGB">'
+    + '<feOffset in="SourceAlpha" dx="-.75" dy="-.75" result="a"/><feComposite in="a" in2="SourceAlpha" operator="out" result="am"/><feFlood flood-color="#fff" flood-opacity=".62"/><feComposite in2="am" operator="in" result="hi"/>'
+    + '<feOffset in="SourceAlpha" dx=".75" dy=".75" result="b"/><feComposite in="b" in2="SourceAlpha" operator="out" result="bm"/><feFlood flood-color="#4e4636" flood-opacity=".26"/><feComposite in2="bm" operator="in" result="sh"/>'
+    + '<feFlood flood-color="#fff" flood-opacity=".10"/><feComposite in2="SourceAlpha" operator="in" result="top"/>'
+    + '<feMerge><feMergeNode in="sh"/><feMergeNode in="hi"/><feMergeNode in="top"/></feMerge><feGaussianBlur stdDeviation=".28"/></filter></defs><g filter="url(#' + fid + ')">';
+  o += '<rect x="' + (x - g) + '" y="' + (y - g) + '" width="' + (w + 2 * g) + '" height="' + (h + 2 * g) + '" fill="none" stroke="#000" stroke-width="2.4"/>';
+  function dot(cx, cy) { return '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="1.75"/>'; }
   function clv(cx, cy) { return dot(cx, cy - 3.6) + dot(cx - 3.6, cy) + dot(cx + 3.6, cy) + dot(cx, cy + 3.6); }
   var d = 25, nx = Math.max(3, Math.round((w - 10) / 19)), ny = Math.max(3, Math.round((h - 10) / 19)), k;
   for (k = 0; k < nx; k++) { var px = x + 5 + (w - 10) * (k + .5) / nx; o += clv(px, y - d) + clv(px, y + h + d); }
   for (k = 0; k < ny; k++) { var py = y + 5 + (h - 10) * (k + .5) / ny; o += clv(x - d, py) + clv(x + w + d, py); }
-  sv.innerHTML = o; if (i === vi) vn.style.top = (y + h + d + 30) + 'px'; }
+  o += '</g>';
+  sv.innerHTML = o; if (i === vi) { vn.style.top = (y + h + d + 24) + 'px'; vn.style.transformOrigin = '50% ' + (H_ / 2 - (y + h + d + 24)) + 'px'; } }
 function vFrame() { for (var k = vi - 1; k <= vi + 1; k++) if (k >= 0 && k < VN) vDeco(k); }
 window.addEventListener('resize', function () { if (viewerOpen) vFrame(); });
 if (Q.get('frame')) { vw.style.left = '50%'; vw.style.right = 'auto'; vw.style.width = 'calc(100vh*0.462)'; vw.style.transform = 'translateX(-50%)'; }
