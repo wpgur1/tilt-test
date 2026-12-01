@@ -772,16 +772,23 @@ window.__dbg = function () { return { scale:scale, FW:FW, FH:FH, stage:stage }; 
       buttons:[{ title:'모바일청첩장', link:{ mobileWebUrl:U, webUrl:U } }] }); } catch (er) { console.log('[share] send', er && er.message); } });
 })();
 
-/* 배경 음악: 브라우저가 누르기 전에는 소리를 못 내게 하므로 첫 누름에 시작. 왼쪽 위 단추로 켜고 끔 */
-(function () { var b = document.getElementById('bgm'), au = new Audio(), want = true, started = false; au.src = 'bgm.m4a'; au.loop = true; au.preload = 'none'; au.volume = 0;
-  var fT = 0; function fade(to, then) { clearInterval(fT); fT = setInterval(function () { var v = au.volume + (to > au.volume ? .04 : -.06); if ((to > au.volume && v >= to) || (to <= au.volume && v <= to)) { au.volume = to; clearInterval(fT); if (then) then(); } else au.volume = Math.max(0, Math.min(1, v)); }, 60); }
-  function play() { var pr = au.play(); if (pr && pr.then) pr.then(function () { started = true; b.classList.add('show'); b.classList.remove('mute'); fade(.7); }, function () {}); }
+/* 배경 음악: 첫 누름에 1분 13초 자리부터(소리가 서서히 커지게 파일에 넣어 둠) 시작 → 끝나면 곡의 맨 처음부터 되풀이. 왼쪽 위 단추로 켜고 끔.
+   아이폰은 페이지가 음량을 바꿀 수 없어서, 끄기는 음량 읽기에 기대지 않고 정해진 시간 뒤에 멈춤 */
+(function () { var b = document.getElementById('bgm'), au = new Audio(), want = true, started = false, VOL = .75, vol = VOL, fT = 0;
+  au.src = 'bgm1.m4a'; au.preload = 'none'; au.loop = false;
+  au.addEventListener('ended', function () { au.src = 'bgm.m4a'; au.loop = true; if (want) { var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } });
+  function setV(v) { vol = Math.max(0, Math.min(1, v)); try { au.volume = vol; } catch (er) {} }
+  function fade(to, ms, then) { clearInterval(fT); var from = vol, t0 = Date.now(); fT = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / ms); setV(from + (to - from) * k); if (k >= 1) { clearInterval(fT); if (then) then(); } }, 40); }
+  function play() { setV(VOL); var pr = au.play(); function ok() { started = true; b.classList.add('show'); b.classList.remove('mute'); } if (pr && pr.then) pr.then(ok, function () {}); else ok(); }
   function first() { if (started || !want) return; play(); }
   window.addEventListener('pointerup', first, true); window.addEventListener('touchend', first, true); window.addEventListener('click', first, true);
-  b.addEventListener('pointerup', function (e) { e.stopPropagation(); }, true);
-  b.addEventListener('click', function (e) { e.stopPropagation(); if (!started) { want = true; play(); return; } want = !want; if (want) { b.classList.remove('mute'); au.play(); fade(.7); } else { b.classList.add('mute'); fade(0, function () { au.pause(); }); } });
-  document.addEventListener('visibilitychange', function () { if (!started) return; if (document.hidden) au.pause(); else if (want) { au.play(); } });
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend'].forEach(function (n) { b.addEventListener(n, function (e) { e.stopPropagation(); }, false); });
+  b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); if (!started) { want = true; play(); return; } want = !want;
+    if (want) { b.classList.remove('mute'); setV(0); var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); fade(VOL, 900); }
+    else { b.classList.add('mute'); fade(0, 450, function () { au.pause(); }); } });
+  document.addEventListener('visibilitychange', function () { if (!started) return; if (document.hidden) au.pause(); else if (want) { var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } });
   setInterval(function () { var vo = window.__vw ? window.__vw().open : false; if (b.classList.contains('dark') !== vo) b.classList.toggle('dark', vo); }, 250);
+  window.__bgm = function () { return { paused:au.paused, t:Math.round(au.currentTime), src:au.src.split('/').pop(), want:want, vol:vol }; };
 })();
 </script>
 </body>
