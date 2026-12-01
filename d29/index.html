@@ -457,7 +457,7 @@ function onOri(e) { if (e.beta == null) return; sensorLive = true; var g = e.gam
   if (!dragging) target = clampLen(raw, 1); }
 function startSensor() { var D = window.DeviceOrientationEvent;
   function listen() { window.addEventListener('deviceorientation', onOri, true); }
-  if (D && typeof D.requestPermission === 'function') D.requestPermission().then(function (r) { if (r === 'granted') listen(); }).catch(function () {}).then(function () { setTimeout(confettiOnce, 180); });
+  if (D && typeof D.requestPermission === 'function') D.requestPermission().then(function (r) { if (r === 'granted') listen(); }).catch(function () {}).then(function () { setTimeout(confettiOnce, 180); }); setTimeout(confettiOnce, 5000); /* 앱 안 브라우저에서 허락 창이 아예 안 뜨고 답도 안 오는 경우 대비 */
   else if (D) listen(); }
 function fromPoint(e) { var bx = cv.getBoundingClientRect(); target = clampLen([((e.clientX - bx.left) / bx.width - .5) * 2.3, ((e.clientY - bx.top) / bx.height - .5) * 2.3], 1); }
 var asked = false, DO = window.DeviceOrientationEvent, needAsk = DO && typeof DO.requestPermission === 'function';
