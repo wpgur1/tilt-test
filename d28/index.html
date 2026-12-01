@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="theme-color" content="#86a9a7">
+<meta name="color-scheme" content="light only">
 <title>다이아몬드 시험 28</title>
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { color-scheme:light only; }
   html,body { margin:0; height:100%; background:#86a9a7; color:#f6f2ec; overflow:hidden;
     font-family:"Nanum Myeongjo","Apple SD Gothic Neo",Georgia,serif;
     overscroll-behavior:none; touch-action:none; user-select:none; -webkit-user-select:none; }
@@ -30,7 +32,7 @@
   #vg.go { animation:vgl 1.05s ease-out both; }
   @keyframes vgl { from { transform:translateX(-70%); opacity:1; } to { transform:translateX(70%); opacity:0; } }
   #vx { position:absolute; top:calc(22px + env(safe-area-inset-top)); right:22px; width:48px; height:48px; border:0; background:none; color:#77726a; font:200 30px/48px -apple-system,sans-serif; opacity:.8; z-index:2; }
-  #vn { position:absolute; left:0; right:0; text-align:center; font:20px 'Pinyon Script',cursive; letter-spacing:.06em; color:#45413b; opacity:.8; mix-blend-mode:multiply; text-shadow:0 0 .5px rgba(69,65,59,.75), 0 0 1.5px rgba(69,65,59,.38), .3px .5px 2.6px rgba(69,65,59,.2); pointer-events:none; will-change:transform; }
+  #vn { position:absolute; left:0; right:0; text-align:center; font:20px 'Pinyon Script',cursive; letter-spacing:.06em; color:#2e2b27; opacity:.86; mix-blend-mode:multiply; text-shadow:0 0 .5px rgba(46,43,39,.75), 0 0 1.5px rgba(46,43,39,.38), .3px .5px 2.6px rgba(46,43,39,.2); pointer-events:none; will-change:transform; }
   #msg { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:0; right:0; text-align:center; font:12px -apple-system,sans-serif; opacity:.8; pointer-events:none; }
 </style>
 </head>
@@ -445,7 +447,7 @@ function onOri(e) { if (e.beta == null) return; sensorLive = true; var g = e.gam
   if (!dragging) target = clampLen(raw, 1); }
 function startSensor() { var D = window.DeviceOrientationEvent;
   function listen() { window.addEventListener('deviceorientation', onOri, true); }
-  if (D && typeof D.requestPermission === 'function') D.requestPermission().then(function (r) { if (r === 'granted') listen(); }).catch(function () {});
+  if (D && typeof D.requestPermission === 'function') D.requestPermission().then(function (r) { if (r === 'granted') listen(); }).catch(function () {}).then(function () { setTimeout(confettiOnce, 180); });
   else if (D) listen(); }
 function fromPoint(e) { var bx = cv.getBoundingClientRect(); target = clampLen([((e.clientX - bx.left) / bx.width - .5) * 2.3, ((e.clientY - bx.top) / bx.height - .5) * 2.3], 1); }
 var asked = false, DO = window.DeviceOrientationEvent, needAsk = DO && typeof DO.requestPermission === 'function';
@@ -468,7 +470,8 @@ function cfStep(now) { var dt = Math.min(.034, (now - cfT) / 1000); cfT = now; v
     if (q.rd) { cfX.beginPath(); cfX.ellipse(0, 0, q.w * .5, Math.max(.35, q.w * .5 * Math.abs(Math.cos(q.t))), 0, 0, 6.2832); cfX.fill(); } else { var hh = Math.max(.5, q.h * Math.abs(Math.cos(q.t))); cfX.fillRect(-q.w / 2, -hh / 2, q.w, hh); }
     cfX.restore(); }
   if (alive) requestAnimationFrame(cfStep); else { cfOn = false; cfP = []; cfX.clearRect(0, 0, W_, H_); cfC.style.display = 'none'; } }
-function tapIntro() { confetti();  if (needAsk && !asked) { asked = true; startSensor(); hint.classList.remove('on'); setTimeout(function () { if (stage === 0) { hint.textContent = '돌려 보고, 다이아몬드를 누르세요'; hint.classList.add('on'); } }, 700); return; } open(); }
+var cfDone = false; function confettiOnce() { if (cfDone) return; cfDone = true; confetti(); }
+function tapIntro() { if (!(needAsk && !asked)) confettiOnce();  if (needAsk && !asked) { asked = true; startSensor(); hint.classList.remove('on'); setTimeout(function () { if (stage === 0) { hint.textContent = '돌려 보고, 다이아몬드를 누르세요'; hint.classList.add('on'); } }, 700); return; } open(); }
 var dn2 = null, lastR = null, lastCam = null, viewerOpen = false, cP = {}, pinch0 = 0, closeAt = 0, CLOSE_MS = 3000, wheelAcc = 0;
 var hDepth = 0, hSkip = 0;
 function hPush() { try { history.pushState({ d: ++hDepth }, ''); } catch (er) {} }
