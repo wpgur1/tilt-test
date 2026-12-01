@@ -768,7 +768,7 @@ window.__dbg = function () { return { scale:scale, FW:FW, FH:FH, stage:stage }; 
   setInterval(function () { var st = window.__dbg ? window.__dbg().stage : -1, vo = window.__vw ? window.__vw().open : false, on = ok && st === 0 && !vo; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.style.pointerEvents = on ? 'auto' : 'none'; } }, 250);
   b.addEventListener('click', function (e) { e.stopPropagation(); if (!ok) return;
     try { window.Kakao.Share.sendDefault({ objectType:'feed',
-      content:{ title:'한결 ♡ 제혁 결혼합니다', description:'27.02.26', imageUrl:U + 'share.jpg', imageWidth:800, imageHeight:1000, link:{ mobileWebUrl:U, webUrl:U } },
+      content:{ title:'Hangyul 💍 Jehyuk', description:'27.02.26', imageUrl:U + 'share.jpg', imageWidth:800, imageHeight:1000, link:{ mobileWebUrl:U, webUrl:U } },
       buttons:[{ title:'모바일청첩장', link:{ mobileWebUrl:U, webUrl:U } }] }); } catch (er) { console.log('[share] send', er && er.message); } });
 })();
 
