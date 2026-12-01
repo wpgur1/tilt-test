@@ -15,6 +15,8 @@
     overscroll-behavior:none; touch-action:none; user-select:none; -webkit-user-select:none; }
   canvas { position:fixed; top:0; left:0; right:0; bottom:0; width:100%; height:100%; display:block; }
   #shr { position:fixed; top:calc(14px + env(safe-area-inset-top)); right:14px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.14); color:#fff; display:none; align-items:center; justify-content:center; padding:0; z-index:25; opacity:0; transition:opacity .5s ease, color .4s ease, border-color .4s ease; -webkit-tap-highlight-color:transparent; }
+  #crd { position:fixed; right:14px; bottom:calc(12px + env(safe-area-inset-bottom)); text-align:right; font:italic 9.5px/1.45 Georgia,'Times New Roman',serif; letter-spacing:.03em; color:#fff; opacity:0; transition:opacity .8s ease; pointer-events:none; z-index:5; text-shadow:0 0 6px rgba(40,70,68,.35); }
+  #crd.on { opacity:.62; }
   #shr.on { opacity:.9; } #shr.dark { color:#77726a; border-color:rgba(119,114,106,.4); background:rgba(255,255,255,.3); }
   #bgm { position:fixed; top:calc(14px + env(safe-area-inset-top)); left:14px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.14); color:#fff; display:none; align-items:center; justify-content:center; padding:0; z-index:25; opacity:.85; transition:color .4s ease, border-color .4s ease, opacity .4s ease; -webkit-tap-highlight-color:transparent; }
   #bgm { display:flex; } #bgm.dark { color:#77726a; border-color:rgba(119,114,106,.4); background:rgba(255,255,255,.3); } #bgm .off { display:none; } #bgm.mute .off { display:block; } #bgm.mute { opacity:.6; }
@@ -43,6 +45,7 @@
 <body>
 <canvas id="cv"></canvas>
 <div id="hint">화면을 눌러 축하해주세요</div>
+<div id="crd">Built with love by Jehyuk,<br>retouched with care by Hangyul</div>
 <button id="bgm" aria-label="배경 음악 켜고 끄기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/><path class="off" d="M4 4l16 16"/></svg></button>
 <button id="shr" aria-label="카카오톡으로 공유"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 7.5 12 3.5l4 4"/><path d="M6 11.5v7.5h12v-7.5"/></svg></button>
 <div id="msg"></div>
@@ -790,6 +793,9 @@ window.__dbg = function () { return { scale:scale, FW:FW, FH:FH, stage:stage }; 
   setInterval(function () { var vo = window.__vw ? window.__vw().open : false; if (b.classList.contains('dark') !== vo) b.classList.toggle('dark', vo); }, 250);
   window.__bgm = function () { return { paused:au.paused, t:Math.round(au.currentTime), src:au.src.split('/').pop(), want:want, vol:vol }; };
 })();
+
+/* 만든 사람 자막: 반지 화면에서만 */
+(function () { var c = document.getElementById('crd'); setInterval(function () { var on = !!window.__dbg && window.__dbg().stage === 0 && !(window.__vw && window.__vw().open); if (c.classList.contains('on') !== on) c.classList.toggle('on', on); }, 300); })();
 </script>
 </body>
 </html>
