@@ -54,7 +54,7 @@ var gl = cv.getContext('webgl', { alpha:false, antialias:false, powerPreference:
 if (!gl) { msg.textContent = '이 브라우저에서는 화면을 그릴 수 없어요'; return; }
 var Q = new URLSearchParams(location.search);
 var HP = gl.getShaderPrecisionFormat ? gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT) : null, MFU = gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS), glBad = '';
-if (HP && HP.precision === 0) glBad = '이 폰은 그래픽 성능이 낮아 화면이 고르지 않을 수 있어요'; else if (MFU < 190) glBad = '이 폰에서는 다이아몬드를 그리기 어려워요 (' + MFU + ')';
+if (HP && HP.precision === 0) glBad = '이 폰은 그래픽 성능이 낮아 화면이 고르지 않을 수 있어요'; else if (MFU < 190) glBad = '이 폰에서는 다이아몬드를 그리기 어려워요 (' + MFU + ')'; if (!glBad && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) < 8) glBad = '이 폰에서는 다이아몬드를 그리기 어려워요 (T)';
 cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); }, false);
 cv.addEventListener('webglcontextrestored', function () { location.reload(); }, false);
 var FONT = (Q.get('font') || 'Pinyon Script').replace(/[^A-Za-z ]/g, '');
@@ -398,7 +398,7 @@ var BIG = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096 && !(navigator.deviceMemo
 var atlas = document.createElement('canvas'); atlas.width = atlas.height = ATL; var ax = atlas.getContext('2d');
 var soft = document.createElement('canvas'); soft.width = soft.height = SC * 3; var sx = soft.getContext('2d');
 var texSharp = mkTex(), texSoft = mkTex(), texDepth = mkTex(), dirty = true;
-var MASKS = ['d/1.png','d/2.png','d/3.png','d/4.png','d/5.png','d/6.png','d/7.png','d/8.png','d/9.png'], DC = 640, BGN = 2048;
+var MASKS = ['d/1.png','d/2.png','d/3.png','d/4.png','d/5.png','d/6.png','d/7.png','d/8.png','d/9.png'], DC = BIG ? 640 : 384, BGN = BIG ? 2048 : 1024; // 메모리가 적은 폰은 작은 묶음으로
 var bgC = document.createElement('canvas'); bgC.width = bgC.height = BGN; var bgx_ = bgC.getContext('2d'); bgx_.fillStyle = '#808080'; bgx_.fillRect(0, 0, BGN, BGN); var texBgA = gl.createTexture(), bgDirty = true;
 [1,2,3,4,5,6,7,8,9].forEach(function (n, i) { var im = new Image(); im.onload = function () { bgx_.drawImage(im, (i % 3) * BGN / 3, Math.floor(i / 3) * BGN / 3, BGN / 3, BGN / 3); bgDirty = true; dirty = true; }; im.src = 'b/' + n + '.jpg'; });
 var depthC = document.createElement('canvas'); depthC.width = depthC.height = DC * 3; var dx_ = depthC.getContext('2d'); dx_.fillStyle = '#808000'; dx_.fillRect(0, 0, DC * 3, DC * 3);
