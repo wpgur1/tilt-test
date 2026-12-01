@@ -24,7 +24,7 @@
   #vw.on { opacity:1; pointer-events:auto; }
   #vtrack { position:absolute; top:0; left:0; right:0; bottom:0; will-change:transform; }
   .vs { position:absolute; top:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
-  .vs img { max-width:calc(100% - 92px); max-height:calc(100% - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); position:relative; will-change:transform; -webkit-user-drag:none; pointer-events:none; box-shadow:-1px -1px 0 rgba(88,78,60,.32), 1px 1px 0 rgba(255,255,255,.6), -2px -2px 4px rgba(88,78,60,.14); }
+  .vs img { max-width:calc(100% - 92px); max-height:calc(100% - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); position:relative; will-change:transform; -webkit-user-drag:none; pointer-events:none; box-shadow:-1px -1px 0 rgba(88,78,60,.16), 1px 1px 0 rgba(255,255,255,.6), -2px -2px 4px rgba(88,78,60,.07); }
   #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#fdfcfa url(paper5.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
   .vd { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:visible; will-change:transform; }
   #vtrack.vin { animation:vin .95s cubic-bezier(.2,.7,.15,1) both; }
@@ -47,7 +47,7 @@
 <script>
 (function () {
 'use strict';
-var PHOTOS = ['p/1.jpg','p/2.jpg','p/3.jpg','p/4.jpg','p/5.jpg','p/6.jpg','p/7.jpg','p/8.jpg','p/9.jpg'], VIEW = [], FV = [4, 6, 10, 1, 14, 3, 5, 9, 11]; for (var vk_ = 1; vk_ <= 17; vk_++) VIEW.push('v/' + vk_ + '.jpg'); // PHOTOS = 조각 9장(0 = 가운데), VIEW = 크게 보기 17장, FV = 조각 → 크게 보기 번호 // 10번째는 크게 보기에서만 · 0 = 가운데 큰 면
+var PHOTOS = ['p/1.jpg?c2','p/2.jpg?c2','p/3.jpg?c2','p/4.jpg?c2','p/5.jpg?c2','p/6.jpg?c2','p/7.jpg?c2','p/8.jpg?c2','p/9.jpg?c2'], VIEW = [], FV = [4, 6, 10, 1, 14, 3, 5, 9, 11]; for (var vk_ = 1; vk_ <= 17; vk_++) VIEW.push('v/' + vk_ + '.jpg?c2'); // PHOTOS = 조각 9장(0 = 가운데), VIEW = 크게 보기 17장, FV = 조각 → 크게 보기 번호 // 10번째는 크게 보기에서만 · 0 = 가운데 큰 면
 var FOCUS = [[.485,.42],[.54,.43],[.54,.43],[.535,.43],[.44,.34],[.50,.36],[.43,.44],[.52,.42],[.505,.43]]; // 사진마다 면 가운데에 올 자리(얼굴 쪽)
 var ZOOM = [1,1,1,1,1,1,1,1,1.3];
 
@@ -408,7 +408,7 @@ var soft = document.createElement('canvas'); soft.width = soft.height = SC * 3; 
 var texSharp = mkTex(), texSoft = mkTex(), texDepth = mkTex(), dirty = true;
 var MASKS = ['d/1.png','d/2.png','d/3.png','d/4.png','d/5.png','d/6.png','d/7.png','d/8.png','d/9.png'], DC = BIG ? 640 : 384, BGN = BIG ? 2048 : 1024; // 메모리가 적은 폰은 작은 묶음으로
 var bgC = document.createElement('canvas'); bgC.width = bgC.height = BGN; var bgx_ = bgC.getContext('2d'); bgx_.fillStyle = '#808080'; bgx_.fillRect(0, 0, BGN, BGN); var texBgA = gl.createTexture(), bgDirty = true;
-[1,2,3,4,5,6,7,8,9].forEach(function (n, i) { var im = new Image(); im.onload = function () { bgx_.drawImage(im, (i % 3) * BGN / 3, Math.floor(i / 3) * BGN / 3, BGN / 3, BGN / 3); bgDirty = true; dirty = true; }; im.src = 'b/' + n + '.jpg'; });
+[1,2,3,4,5,6,7,8,9].forEach(function (n, i) { var im = new Image(); im.onload = function () { bgx_.drawImage(im, (i % 3) * BGN / 3, Math.floor(i / 3) * BGN / 3, BGN / 3, BGN / 3); bgDirty = true; dirty = true; }; im.src = 'b/' + n + '.jpg?c2'; });
 var depthC = document.createElement('canvas'); depthC.width = depthC.height = DC * 3; var dx_ = depthC.getContext('2d'); dx_.fillStyle = '#808000'; dx_.fillRect(0, 0, DC * 3, DC * 3);
 MASKS.forEach(function (url, i) { var im = new Image(); im.onload = function () { dx_.drawImage(im, (i % 3) * DC, Math.floor(i / 3) * DC, DC, DC); dirty = true; }; im.src = url; });
 function putPhoto(i, src) { var cx = (i % 3), cy = Math.floor(i / 3);
@@ -553,7 +553,7 @@ function vDeco(i) { var im = slides[i]; if (!im || !im.offsetWidth) return; var 
   var o = '', g = 9, fid = 'em' + i;
   o += '<defs><filter id="' + fid + '" filterUnits="userSpaceOnUse" x="0" y="0" width="' + W_ + '" height="' + H_ + '" color-interpolation-filters="sRGB">'
     + '<feOffset in="SourceAlpha" dx="-.75" dy="-.75" result="a"/><feComposite in="a" in2="SourceAlpha" operator="out" result="am"/><feFlood flood-color="#fff" flood-opacity=".62"/><feComposite in2="am" operator="in" result="hi"/>'
-    + '<feOffset in="SourceAlpha" dx=".75" dy=".75" result="b"/><feComposite in="b" in2="SourceAlpha" operator="out" result="bm"/><feFlood flood-color="#4e4636" flood-opacity=".34"/><feComposite in2="bm" operator="in" result="sh"/>'
+    + '<feOffset in="SourceAlpha" dx=".75" dy=".75" result="b"/><feComposite in="b" in2="SourceAlpha" operator="out" result="bm"/><feFlood flood-color="#4e4636" flood-opacity=".15"/><feComposite in2="bm" operator="in" result="sh"/>'
     + '<feFlood flood-color="#fff" flood-opacity=".10"/><feComposite in2="SourceAlpha" operator="in" result="top"/>'
     + '<feMerge><feMergeNode in="sh"/><feMergeNode in="hi"/><feMergeNode in="top"/></feMerge><feGaussianBlur stdDeviation=".28"/></filter></defs><g filter="url(#' + fid + ')">';
   o += '<rect x="' + (x - g) + '" y="' + (y - g) + '" width="' + (w + 2 * g) + '" height="' + (h + 2 * g) + '" fill="none" stroke="#000" stroke-width="2.4"/>';
