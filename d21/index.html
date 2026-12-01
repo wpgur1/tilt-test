@@ -437,7 +437,7 @@ var dn2 = null, lastR = null, lastCam = null, viewerOpen = false, cP = {}, pinch
 var hDepth = 0, hSkip = 0;
 function hPush() { try { history.pushState({ d: ++hDepth }, ''); } catch (er) {} }
 function hPop() { if (hDepth > 0) { hDepth--; hSkip++; try { history.back(); } catch (er) { hSkip--; } } }
-window.addEventListener('popstate', function () { if (hSkip > 0) { hSkip--; return; } if (hDepth > 0) hDepth--; if (viewerOpen) closeViewer(true); else if (stage === 2) closeGem(true); });
+window.addEventListener('popstate', function () { if (hSkip > 0) { hSkip--; return; } if (hDepth > 0) hDepth--; if (stage === 1 && !viewerOpen) { hPush(); return; } if (viewerOpen) closeViewer(true); else if (stage === 2) closeGem(true); });
 function cDist() { var k = Object.keys(cP); if (k.length < 2) return 0; return Math.hypot(cP[k[0]].x - cP[k[1]].x, cP[k[0]].y - cP[k[1]].y) || 1; }
 function closeGem(fromPop) { if (stage !== 2) return; if (fromPop !== true) hPop(); var now = performance.now(); stage = 3; closeAt = now; target = [0, 0]; dragging = false; dn2 = null; cP = {}; pinch0 = 0; hint.classList.remove('on');
   var r1 = axAng(mul(mul(poseV(0, 0), rotY(psiI((now + CLOSE_MS) / 1000))), rotY(-psiF))); trAxis = r1.ax; trAng = r1.a; chime([3136, 2349, 1568], .025, 1.8); }
