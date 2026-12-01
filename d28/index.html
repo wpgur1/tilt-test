@@ -21,7 +21,7 @@
   #vtrack { position:absolute; top:0; left:0; right:0; bottom:0; will-change:transform; }
   .vs { position:absolute; top:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
   .vs img { max-width:calc(100% - 92px); max-height:calc(100% - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); position:relative; will-change:transform; -webkit-user-drag:none; pointer-events:none; box-shadow:-1px -1px 0 rgba(88,78,60,.32), 1px 1px 0 rgba(255,255,255,.6), -2px -2px 4px rgba(88,78,60,.14); }
-  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#eeedea url(paper.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
+  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#eeedea url(paper2.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
   .vd { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:visible; will-change:transform; }
   #vtrack.vin { animation:vin .95s cubic-bezier(.2,.7,.15,1) both; }
   @keyframes vin { from { filter:blur(16px) brightness(1.9) saturate(.6); } 55% { filter:blur(2px) brightness(1.15) saturate(.95); } to { filter:none; } }
@@ -495,7 +495,7 @@ var vg = document.getElementById('vg'), vTimer = 0;
 /* 사진을 감싸는 엠보: 도드라진 띠 한 줄 + 네 점 꽃무늬 줄 */
 var vp = document.getElementById('vp'), NS = 'http://www.w3.org/2000/svg', vSv = [], vZk = '', vOp = -1, PAPER = '#eeedea', MINT = '#86a9a7', tcM = document.querySelector('meta[name=theme-color]');
 vn.style.fontFamily = "'" + FONT + "', cursive";
-function vSkin(on) { var c = on ? PAPER : MINT; if (tcM) tcM.setAttribute('content', c); document.documentElement.style.background = document.body.style.background = on ? PAPER + ' url(paper.jpg) 0 0 / 512px 512px repeat' : (Q.get('frame') ? '#222' : ''); }
+function vSkin(on) { var c = on ? PAPER : MINT; if (tcM) tcM.setAttribute('content', c); document.documentElement.style.background = document.body.style.background = on ? PAPER + ' url(paper2.jpg) 0 0 / 512px 512px repeat' : (Q.get('frame') ? '#222' : ''); }
 function vDeco(i) { var im = slides[i]; if (!im || !im.offsetWidth) return; var bx = im.parentNode, W_ = bx.clientWidth, H_ = bx.clientHeight, x = im.offsetLeft, y = im.offsetTop, w = im.offsetWidth, h = im.offsetHeight, key = [W_, H_, x, y, w, h].join(',');
   var sv = bx.querySelector('.vd'); if (!sv) { sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'vd'); bx.insertBefore(sv, im); vSv[i] = sv; } if (sv.dataset.k === key) return; sv.dataset.k = key; sv.setAttribute('viewBox', '0 0 ' + W_ + ' ' + H_);
   var o = '', g = 9, fid = 'em' + i;
