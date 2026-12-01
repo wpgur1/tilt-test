@@ -23,7 +23,7 @@
   #vtrack { position:absolute; top:0; left:0; right:0; bottom:0; will-change:transform; }
   .vs { position:absolute; top:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
   .vs img { max-width:calc(100% - 92px); max-height:calc(100% - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); position:relative; will-change:transform; -webkit-user-drag:none; pointer-events:none; box-shadow:-1px -1px 0 rgba(88,78,60,.32), 1px 1px 0 rgba(255,255,255,.6), -2px -2px 4px rgba(88,78,60,.14); }
-  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#fbfaf6 url(paper4.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
+  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#fdfcfa url(paper5.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
   .vd { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:visible; will-change:transform; }
   #vtrack.vin { animation:vin .95s cubic-bezier(.2,.7,.15,1) both; }
   @keyframes vin { from { filter:blur(16px) brightness(1.9) saturate(.6); } 55% { filter:blur(2px) brightness(1.15) saturate(.95); } to { filter:none; } }
@@ -32,7 +32,7 @@
   #vg.go { animation:vgl 1.05s ease-out both; }
   @keyframes vgl { from { transform:translateX(-70%); opacity:1; } to { transform:translateX(70%); opacity:0; } }
   #vx { position:absolute; top:calc(22px + env(safe-area-inset-top)); right:22px; width:48px; height:48px; border:0; background:none; color:#77726a; font:200 30px/48px -apple-system,sans-serif; opacity:.8; z-index:2; }
-  #vn { position:absolute; left:0; right:0; text-align:center; font:20px 'Pinyon Script',cursive; letter-spacing:.06em; color:#6a655d; opacity:.88; mix-blend-mode:multiply; text-shadow:0 0 .5px rgba(106,101,93,.7), 0 0 1.5px rgba(106,101,93,.35), .3px .5px 2.6px rgba(106,101,93,.18); pointer-events:none; will-change:transform; }
+  #vn { position:absolute; left:0; right:0; text-align:center; font:28px 'Tangerine',cursive; letter-spacing:.05em; color:#6a655d; opacity:.88; mix-blend-mode:multiply; text-shadow:0 0 .5px rgba(106,101,93,.7), 0 0 1.5px rgba(106,101,93,.35), .3px .5px 2.6px rgba(106,101,93,.18); pointer-events:none; will-change:transform; }
   #msg { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:0; right:0; text-align:center; font:12px -apple-system,sans-serif; opacity:.8; pointer-events:none; }
 </style>
 </head>
@@ -57,8 +57,8 @@ var HP = gl.getShaderPrecisionFormat ? gl.getShaderPrecisionFormat(gl.FRAGMENT_S
 if (HP && HP.precision === 0) glBad = '이 폰은 그래픽 성능이 낮아 화면이 고르지 않을 수 있어요'; else if (MFU < 190) glBad = '이 폰에서는 다이아몬드를 그리기 어려워요 (' + MFU + ')'; if (!glBad && gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) < 8) glBad = '이 폰에서는 다이아몬드를 그리기 어려워요 (T)';
 cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); }, false);
 cv.addEventListener('webglcontextrestored', function () { location.reload(); }, false);
-var FONT = (Q.get('font') || 'Pinyon Script').replace(/[^A-Za-z ]/g, '');
-(function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + FONT.replace(/ /g, '+') + '&display=swap'; document.head.appendChild(l); })();
+var FONT = (Q.get('font') || 'Pinyon Script').replace(/[^A-Za-z ]/g, ''), NUMF = (Q.get('numf') || 'Tangerine').replace(/[^A-Za-z ]/g, ''); // FONT = 이름·머리글자, NUMF = 숫자(날짜·사진 번호)
+(function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + FONT.replace(/ /g, '+') + '&family=' + NUMF.replace(/ /g, '+') + '&display=swap'; document.head.appendChild(l); })();
 if (Q.get('frame')) { cv.style.cssText = 'left:50%;right:auto;width:calc(100vh*0.462);transform:translateX(-50%)'; document.body.style.background = '#222'; }
 
 /* ───────── 벡터 도구 ───────── */
@@ -330,7 +330,7 @@ var POST = prog(VS2, [
 '  float am=texture2D(uTex,vU).a; vec2 pu=gl_FragCoord.xy/uPaperPx;',
 '  vec3 pa=texture2D(uPaper,pu).rgb; float big=texture2D(uPaper,pu*0.10+0.3).g; float mid=texture2D(uPaper,pu*0.37).g;',
 '  c*=1.0+(((big-0.5)*0.075+(mid-0.5)*0.040)*uTexM+((pa.r-0.5)*0.030-pa.b*0.085)*uTexA)*(1.0-am);',
-'  c*=1.0+(texture2D(uPaperI,gl_FragCoord.xy/uPaperIPx).r-0.984)*1.5*uTexA*(1.0-am);',
+'  c*=1.0+(texture2D(uPaperI,gl_FragCoord.xy/uPaperIPx).r-0.992)*1.5*uTexA*(1.0-am);',
 '  c*=uExp; c=c/(1.0+0.20*c)*1.10;',
 '  c=mix(c,vec3(0.58,0.74,0.73),0.055);',
 '  c=mix(c,vec3(0.86,0.90,0.89),uFog*(0.55+0.25*dot(s,s)));',
@@ -340,8 +340,8 @@ var POST = prog(VS2, [
 '  c+=(hash(gl_FragCoord.xy)-0.5)*0.006;',
 '  gl_FragColor=vec4(c,1.0); }'].join('\n'));
 
-var texPaperI = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([251, 251, 251]));
-(function () { var im = new Image(); im.onload = function () { gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }; im.src = 'paper4.jpg'; })();
+var texPaperI = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([253, 253, 253]));
+(function () { var im = new Image(); im.onload = function () { gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }; im.src = 'paper5.jpg'; })();
 var texPaper = gl.createTexture(); (function () { var N = 256, d = new Uint8Array(N * N * 4);
   function tn(n) { var g = new Float32Array(n * n); for (var i = 0; i < n * n; i++) g[i] = Math.random();
     return function (x, y) { var fx = x / N * n, fy = y / N * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
@@ -370,27 +370,28 @@ function drawProj() { var hw_ = Math.min(A, .62) * .97, Wc = 768, Hc = Math.roun
   gl.bindTexture(gl.TEXTURE_2D, texProj); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, o); projA = hw_; }
 var texEng = mkTex(), ENG_A = (parseFloat(Q.get('eng')) || -122) * Math.PI / 180, ENG_F = Q.get('engf') === '1' ? -1 : 1, ENG_V = Q.get('engv') === '1' ? -1 : 1;
 function drawEng() { var Wc = 1024, Hc = 128, c = document.createElement('canvas'); c.width = Wc; c.height = Hc; var x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, Wc, Hc);
-  var fam = '"' + FONT + '", "Snell Roundhand", "Apple Chancery", cursive', fs = 92, gap, parts = ['LHG', null, 'YJH', '27.02.26'], ws, tot;
-  for (var it = 0; it < 2; it++) { x.font = fs + 'px ' + fam; gap = fs * .30; ws = parts.map(function (t) { return t ? x.measureText(t).width : fs * .52; }); tot = ws.reduce(function (a, b) { return a + b; }, 0) + gap * 2 + gap * 2.2; if (tot > Wc * .93) fs *= Wc * .93 / tot; }
+  var fam = '"' + FONT + '", "Snell Roundhand", "Apple Chancery", cursive', nfam = '"' + NUMF + '", "' + FONT + '", cursive', fs = 92, gap, parts = ['LHG', null, 'YJH', '27.02.26'], ws, tot; function pf(i) { x.font = (i === 3 ? fs * 1.32 : fs) + 'px ' + (i === 3 ? nfam : fam); }
+  for (var it = 0; it < 2; it++) { gap = fs * .30; ws = parts.map(function (t, i) { pf(i); return t ? x.measureText(t).width : fs * .52; }); tot = ws.reduce(function (a, b) { return a + b; }, 0) + gap * 2 + gap * 2.2; if (tot > Wc * .93) fs *= Wc * .93 / tot; }
   x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 1.5; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; var X = (Wc - tot) / 2, by = Hc * .5 + fs * .27;
-  parts.forEach(function (t, i) { if (t) { x.lineWidth = fs * .014; x.fillText(t, X, by); x.strokeText(t, X, by); } else { var hx = X + ws[i] / 2, hy = by - fs * .30, r = fs * .17; x.lineWidth = fs * .05; x.lineJoin = 'round'; x.beginPath(); x.moveTo(hx, hy + r * 1.05); x.bezierCurveTo(hx - r * 2.0, hy - r * .25, hx - r * .95, hy - r * 1.55, hx, hy - r * .50); x.bezierCurveTo(hx + r * .95, hy - r * 1.55, hx + r * 2.0, hy - r * .25, hx, hy + r * 1.05); x.stroke(); }
+  parts.forEach(function (t, i) { if (t) { pf(i); x.lineWidth = fs * (i === 3 ? .022 : .014); x.fillText(t, X, by); x.strokeText(t, X, by); } else { var hx = X + ws[i] / 2, hy = by - fs * .30, r = fs * .17; x.lineWidth = fs * .05; x.lineJoin = 'round'; x.beginPath(); x.moveTo(hx, hy + r * 1.05); x.bezierCurveTo(hx - r * 2.0, hy - r * .25, hx - r * .95, hy - r * 1.55, hx, hy - r * .50); x.bezierCurveTo(hx + r * .95, hy - r * 1.55, hx + r * 2.0, hy - r * .25, hx, hy + r * 1.05); x.stroke(); }
     X += ws[i] + (i === 2 ? gap * 2.2 : gap); });
   gl.bindTexture(gl.TEXTURE_2D, texEng); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); }
 var texDate = mkTex();
 function drawDate() { var Wc = 512, Hc = 128, c = document.createElement('canvas'); c.width = Wc; c.height = Hc; var x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, Wc, Hc);
-  var fam = '"' + FONT + '", "Snell Roundhand", "Apple Chancery", cursive', t = '27.02.26', fs = 84; x.font = fs + 'px ' + fam; var w = x.measureText(t).width; if (w > Wc * .80) { fs *= Wc * .80 / w; x.font = fs + 'px ' + fam; }
+  var fam = '"' + NUMF + '", "' + FONT + '", cursive', t = '27.02.26', fs = 112; x.font = fs + 'px ' + fam; var w = x.measureText(t).width; if (w > Wc * .80) { fs *= Wc * .80 / w; x.font = fs + 'px ' + fam; }
   x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalCompositeOperation = 'lighter';
   x.shadowColor = '#00ff00'; x.shadowBlur = 14; x.fillStyle = '#00ff00'; x.fillText(t, Wc / 2, Hc * .5 + fs * .27); x.fillText(t, Wc / 2, Hc * .5 + fs * .27);
-  x.shadowBlur = 0; x.fillStyle = '#ff0000'; x.strokeStyle = '#ff0000'; x.lineWidth = fs * .012; x.fillText(t, Wc / 2, Hc * .5 + fs * .27); x.strokeText(t, Wc / 2, Hc * .5 + fs * .27);
+  x.shadowBlur = 0; x.fillStyle = '#ff0000'; x.strokeStyle = '#ff0000'; x.lineWidth = fs * .020; x.fillText(t, Wc / 2, Hc * .5 + fs * .27); x.strokeText(t, Wc / 2, Hc * .5 + fs * .27);
   gl.bindTexture(gl.TEXTURE_2D, texDate); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); }
 drawEng(); drawDate();
 /* 글씨체: 글꼴 목록(스타일 파일)이 도착하기 전에 물으면 '불러올 것 없음'으로 끝나 버리므로, 진짜로 받아질 때까지 다시 물음 */
-(function () { if (!(document.fonts && document.fonts.load)) return; var tries = 0, done = false;
-  function again() { if (!done && ++tries < 60) setTimeout(ask, 350); }
-  function ask() { if (done) return; document.fonts.load('200px "' + FONT + '"', 'Hangyul Jehyuk LHG YJH 27.02.26 1/7').then(function (got) { if (done) return; if (got && got.length) { done = true; console.log('[font] ok', got[0].family, tries); projA = -1; drawEng(); drawDate(); } else again(); }, again); }
-  ask(); })(); 
+(function () { if (!(document.fonts && document.fonts.load)) return;
+  [FONT, NUMF].forEach(function (fam) { var tries = 0, done = false;
+    function again() { if (!done && ++tries < 60) setTimeout(ask, 350); }
+    function ask() { if (done) return; document.fonts.load('200px "' + fam + '"', 'Hangyul Jehyuk LHG YJH 27.02.26 1/7').then(function (got) { if (done) return; if (got && got.length) { done = true; console.log('[font] ok', got[0].family, tries); projA = -1; drawEng(); drawDate(); } else again(); }, again); }
+    ask(); }); })(); 
 var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 var flatPl = new Float32Array(NP * 4); planes.forEach(function (p, i) { flatPl.set(p, i * 4); });
 
@@ -541,15 +542,15 @@ function vLayout(anim) { vtrack.style.transition = anim ? 'transform .32s cubic-
 function vGo(i) { var dir = i > vi ? 1 : -1; vSettle(); vS = 1; vX = vY = vDragY = 0; vDrag = 0; vPend = dir; vOff = -dir; vLoad(vi + dir * 2); vZk = ''; vLayout(true); vSetT = setTimeout(vSettle, 340); }
 var vg = document.getElementById('vg'), vTimer = 0;
 /* 사진을 감싸는 엠보: 도드라진 띠 한 줄 + 네 점 꽃무늬 줄 */
-var vp = document.getElementById('vp'), NS = 'http://www.w3.org/2000/svg', vSv = [], vZk = '', vOp = -1, PAPER = '#fbfaf6', MINT = '#86a9a7', tcM = document.querySelector('meta[name=theme-color]');
-vn.style.fontFamily = "'" + FONT + "', cursive";
-function vSkin(on) { var c = on ? PAPER : MINT; if (tcM) tcM.setAttribute('content', c); document.documentElement.style.background = document.body.style.background = on ? PAPER + ' url(paper4.jpg) 0 0 / 512px 512px repeat' : (Q.get('frame') ? '#222' : ''); }
+var vp = document.getElementById('vp'), NS = 'http://www.w3.org/2000/svg', vSv = [], vZk = '', vOp = -1, PAPER = '#fdfcfa', MINT = '#86a9a7', tcM = document.querySelector('meta[name=theme-color]');
+vn.style.fontFamily = "'" + NUMF + "', '" + FONT + "', cursive";
+function vSkin(on) { var c = on ? PAPER : MINT; if (tcM) tcM.setAttribute('content', c); document.documentElement.style.background = document.body.style.background = on ? PAPER + ' url(paper5.jpg) 0 0 / 512px 512px repeat' : (Q.get('frame') ? '#222' : ''); }
 function vDeco(i) { var im = slides[i]; if (!im || !im.offsetWidth) return; var bx = im.parentNode, W_ = bx.clientWidth, H_ = bx.clientHeight, x = im.offsetLeft, y = im.offsetTop, w = im.offsetWidth, h = im.offsetHeight, key = [W_, H_, x, y, w, h].join(',');
   var sv = bx.querySelector('.vd'); if (!sv) { sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'vd'); bx.insertBefore(sv, im); vSv[i] = sv; } if (i === vi) { vn.style.top = (y + h + 49) + 'px'; vn.style.transformOrigin = '50% ' + (H_ / 2 - (y + h + 49)) + 'px'; } if (sv.dataset.k === key) return; sv.dataset.k = key; sv.setAttribute('viewBox', '0 0 ' + W_ + ' ' + H_);
   var o = '', g = 9, fid = 'em' + i;
   o += '<defs><filter id="' + fid + '" filterUnits="userSpaceOnUse" x="0" y="0" width="' + W_ + '" height="' + H_ + '" color-interpolation-filters="sRGB">'
     + '<feOffset in="SourceAlpha" dx="-.75" dy="-.75" result="a"/><feComposite in="a" in2="SourceAlpha" operator="out" result="am"/><feFlood flood-color="#fff" flood-opacity=".62"/><feComposite in2="am" operator="in" result="hi"/>'
-    + '<feOffset in="SourceAlpha" dx=".75" dy=".75" result="b"/><feComposite in="b" in2="SourceAlpha" operator="out" result="bm"/><feFlood flood-color="#4e4636" flood-opacity=".32"/><feComposite in2="bm" operator="in" result="sh"/>'
+    + '<feOffset in="SourceAlpha" dx=".75" dy=".75" result="b"/><feComposite in="b" in2="SourceAlpha" operator="out" result="bm"/><feFlood flood-color="#4e4636" flood-opacity=".34"/><feComposite in2="bm" operator="in" result="sh"/>'
     + '<feFlood flood-color="#fff" flood-opacity=".10"/><feComposite in2="SourceAlpha" operator="in" result="top"/>'
     + '<feMerge><feMergeNode in="sh"/><feMergeNode in="hi"/><feMergeNode in="top"/></feMerge><feGaussianBlur stdDeviation=".28"/></filter></defs><g filter="url(#' + fid + ')">';
   o += '<rect x="' + (x - g) + '" y="' + (y - g) + '" width="' + (w + 2 * g) + '" height="' + (h + 2 * g) + '" fill="none" stroke="#000" stroke-width="2.4"/>';
