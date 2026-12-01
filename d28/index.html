@@ -305,7 +305,7 @@ var RES = prog(VS, [
 var VS2 = 'attribute vec2 aP; uniform vec2 uWeave; varying vec2 vU; void main(){ vU=aP*0.5+0.5+uWeave; gl_Position=vec4(aP,0.0,1.0); }';
 var POST = prog(VS2, [
 '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif', HASH,
-'uniform sampler2D uTex; uniform vec2 uPx; uniform float uBlur,uEdge,uTime,uA,uBloom,uMist,uMistR,uExp,uFlare,uFog; uniform vec2 uF1,uF2,uScr; uniform vec3 uSpeck; uniform sampler2D uPaper,uMistT; uniform float uTexA,uTexM,uPaperPx; varying vec2 vU;',
+'uniform sampler2D uTex; uniform vec2 uPx; uniform float uBlur,uEdge,uTime,uA,uBloom,uMist,uMistR,uExp,uFlare,uFog; uniform vec2 uF1,uF2,uScr; uniform vec3 uSpeck; uniform sampler2D uPaper,uMistT,uPaperI; uniform float uTexA,uTexM,uPaperPx,uPaperIPx; varying vec2 vU;',
 'vec3 dec(vec3 c){ c=min(c,vec3(0.985)); return c/(1.0-c); }',
 'vec3 hl(vec2 u){ return max(dec(texture2D(uTex,u).rgb)-2.4,0.0); }',
 'void main(){ vec2 s=vec2((vU.x-0.5)*2.0*uA,(vU.y-0.5)*2.0); float rad=uBlur+uEdge*dot(s,s);',
@@ -322,6 +322,7 @@ var POST = prog(VS2, [
 '  float am=texture2D(uTex,vU).a; vec2 pu=gl_FragCoord.xy/uPaperPx;',
 '  vec3 pa=texture2D(uPaper,pu).rgb; float big=texture2D(uPaper,pu*0.10+0.3).g; float mid=texture2D(uPaper,pu*0.37).g;',
 '  c*=1.0+(((big-0.5)*0.075+(mid-0.5)*0.040)*uTexM+((pa.r-0.5)*0.030-pa.b*0.085)*uTexA)*(1.0-am);',
+'  c*=1.0+(texture2D(uPaperI,gl_FragCoord.xy/uPaperIPx).r-0.933)*1.5*uTexA*(1.0-am);',
 '  c*=uExp; c=c/(1.0+0.20*c)*1.10;',
 '  c=mix(c,vec3(0.58,0.74,0.73),0.055);',
 '  c=mix(c,vec3(0.86,0.90,0.89),uFog*(0.55+0.25*dot(s,s)));',
@@ -331,6 +332,8 @@ var POST = prog(VS2, [
 '  c+=(hash(gl_FragCoord.xy)-0.5)*0.006;',
 '  gl_FragColor=vec4(c,1.0); }'].join('\n'));
 
+var texPaperI = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([238, 238, 238]));
+(function () { var im = new Image(); im.onload = function () { gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }; im.src = 'paper2.jpg'; })();
 var texPaper = gl.createTexture(); (function () { var N = 256, d = new Uint8Array(N * N * 4);
   function tn(n) { var g = new Float32Array(n * n); for (var i = 0; i < n * n; i++) g[i] = Math.random();
     return function (x, y) { var fx = x / N * n, fy = y / N * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
@@ -351,7 +354,7 @@ function drawProj() { var hw_ = Math.min(A, .62) * .97, Wc = 768, Hc = Math.roun
   function word(t, cx, cy, wFrac, al) { x.textAlign = al; var fs = 200; x.font = fs + 'px "' + FONT + '", "Snell Roundhand", "Apple Chancery", cursive'; fs = fs * Wc * wFrac / x.measureText(t).width; x.font = fs + 'px "' + FONT + '", "Snell Roundhand", "Apple Chancery", cursive';
     x.lineWidth = fs * .012; x.shadowBlur = 0; x.fillText(t, cx, cy); x.strokeText(t, cx, cy); }
   word('Hangyul', Wc * .09, Hc * .186, .45, 'left'); word('Jehyuk', Wc * .91, Hc * .346, .39, 'right');
-  var hx = Wc * .555, hy = Hc * .272, r = Wc * .034; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
+  var hx = Wc * (Q.get('hx') ? +Q.get('hx') : .530), hy = Hc * (Q.get('hy') ? +Q.get('hy') : .258), r = Wc * .034; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
   for (var k = 0; k < 1; k++) { x.shadowBlur = 0; x.beginPath(); x.moveTo(hx, hy + r * 1.05); x.bezierCurveTo(hx - r * 2.0, hy - r * .25, hx - r * .95, hy - r * 1.55, hx, hy - r * .50); x.bezierCurveTo(hx + r * .95, hy - r * 1.55, hx + r * 2.0, hy - r * .25, hx, hy + r * 1.05); x.stroke(); }
   function soft(src, div) { var a = document.createElement('canvas'); a.width = Math.max(8, Math.round(Wc / div)); a.height = Math.max(8, Math.round(Hc / div)); var ax2 = a.getContext('2d'); ax2.imageSmoothingEnabled = true; ax2.imageSmoothingQuality = 'high'; ax2.drawImage(src, 0, 0, a.width, a.height); return a; }
   var o = document.createElement('canvas'); o.width = Wc; o.height = Hc; var ox = o.getContext('2d'); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high'; ox.fillStyle = '#000'; ox.fillRect(0, 0, Wc, Hc);
@@ -447,7 +450,25 @@ function startSensor() { var D = window.DeviceOrientationEvent;
 function fromPoint(e) { var bx = cv.getBoundingClientRect(); target = clampLen([((e.clientX - bx.left) / bx.width - .5) * 2.3, ((e.clientY - bx.top) / bx.height - .5) * 2.3], 1); }
 var asked = false, DO = window.DeviceOrientationEvent, needAsk = DO && typeof DO.requestPermission === 'function';
 if (DO && !needAsk) window.addEventListener('deviceorientation', onOri, true);
-function tapIntro() { if (needAsk && !asked) { asked = true; startSensor(); hint.classList.remove('on'); setTimeout(function () { if (stage === 0) { hint.textContent = '돌려 보고, 다이아몬드를 누르세요'; hint.classList.add('on'); } }, 700); return; } open(); }
+/* 축하 컨페티: 좌우에서 쏘아 올려 흩날리다 떨어짐 */
+var cfC = null, cfX = null, cfP = [], cfOn = false, cfT = 0;
+function confetti() { var W_ = window.innerWidth, H_ = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1), now = performance.now();
+  if (!cfC) { cfC = document.createElement('canvas'); cfC.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:8;pointer-events:none'; document.body.appendChild(cfC); cfX = cfC.getContext('2d'); }
+  cfC.width = Math.round(W_ * dpr); cfC.height = Math.round(H_ * dpr); cfC.style.display = 'block';
+  var cols = ['#ffffff', '#fffdf8', '#f6fbfa', '#fff7f2'], sc = Math.max(.8, Math.min(1.5, H_ / 800));
+  for (var k = 0; k < 170; k++) { var L = k % 2 === 0, ang = (18 + Math.random() * 56) * Math.PI / 180, sp = (520 + Math.random() * 760) * sc * Math.min(1.25, Math.max(.75, W_ / 420));
+    cfP.push({ x: L ? -8 : W_ + 8, y: H_ * (.42 + Math.random() * .34), vx: Math.cos(ang) * sp * (L ? 1 : -1), vy: -Math.sin(ang) * sp, w: 2.4 + Math.random() * 3.6, h: 1.6 + Math.random() * 3.2, rd: Math.random() < .28,
+      a: Math.random() * 6.28, va: (Math.random() - .5) * 9, t: Math.random() * 6.28, vt: 5 + Math.random() * 9, sw: 14 + Math.random() * 34, ph: Math.random() * 6.28, sf: 1.2 + Math.random() * 1.8, dr: 1.9 + Math.random() * 1.5, c: cols[k % 4], o: .78 + Math.random() * .22, t0: now + Math.random() * 380 }); }
+  if (!cfOn) { cfOn = true; cfT = now; requestAnimationFrame(cfStep); } }
+function cfStep(now) { var dt = Math.min(.034, (now - cfT) / 1000); cfT = now; var W_ = window.innerWidth, H_ = window.innerHeight, dpr = cfC.width / W_, g = 560 * Math.max(.8, Math.min(1.5, H_ / 800)), alive = 0;
+  cfX.setTransform(dpr, 0, 0, dpr, 0, 0); cfX.clearRect(0, 0, W_, H_); cfX.shadowColor = 'rgba(40,70,68,.28)'; cfX.shadowBlur = 2.5; cfX.shadowOffsetY = 1;
+  for (var k = 0; k < cfP.length; k++) { var q = cfP[k]; if (now < q.t0) { alive++; continue; } if (q.y > H_ + 20) continue; alive++;
+    var dk = Math.exp(-q.dr * dt); q.vx *= dk; q.vy = q.vy * dk + g * dt; q.ph += q.sf * dt; q.x += (q.vx + Math.sin(q.ph) * q.sw) * dt; q.y += q.vy * dt; q.a += q.va * dt; q.t += q.vt * dt;
+    cfX.globalAlpha = q.o; cfX.fillStyle = q.c; cfX.save(); cfX.translate(q.x, q.y); cfX.rotate(q.a);
+    if (q.rd) { cfX.beginPath(); cfX.ellipse(0, 0, q.w * .5, Math.max(.35, q.w * .5 * Math.abs(Math.cos(q.t))), 0, 0, 6.2832); cfX.fill(); } else { var hh = Math.max(.5, q.h * Math.abs(Math.cos(q.t))); cfX.fillRect(-q.w / 2, -hh / 2, q.w, hh); }
+    cfX.restore(); }
+  if (alive) requestAnimationFrame(cfStep); else { cfOn = false; cfP = []; cfX.clearRect(0, 0, W_, H_); cfC.style.display = 'none'; } }
+function tapIntro() { confetti();  if (needAsk && !asked) { asked = true; startSensor(); hint.classList.remove('on'); setTimeout(function () { if (stage === 0) { hint.textContent = '돌려 보고, 다이아몬드를 누르세요'; hint.classList.add('on'); } }, 700); return; } open(); }
 var dn2 = null, lastR = null, lastCam = null, viewerOpen = false, cP = {}, pinch0 = 0, closeAt = 0, CLOSE_MS = 3000, wheelAcc = 0;
 var hDepth = 0, hSkip = 0;
 function hPush() { try { history.pushState({ d: ++hDepth }, ''); } catch (er) {} }
@@ -683,7 +704,7 @@ function frame(now) {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTexC);
   gl.uniform1f(POST.u('uBlur'), Math.max(blur * kpx * .55, 0.7 / scale));
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texPaper); gl.uniform1i(POST.u('uPaper'), 1);
-  gl.uniform1f(POST.u('uTexA'), (1 - e) / (1 + blur * .45)); gl.uniform1f(POST.u('uTexM'), 1 - e); gl.uniform1f(POST.u('uPaperPx'), 300 * kpx);
+  gl.uniform1f(POST.u('uTexA'), (1 - e) / (1 + blur * .45)); gl.uniform1f(POST.u('uTexM'), 1 - e); gl.uniform1f(POST.u('uPaperPx'), 300 * kpx); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.uniform1i(POST.u('uPaperI'), 3); gl.uniform1f(POST.u('uPaperIPx'), 512 * kpx);
   gl.uniform1f(POST.u('uEdge'), 2.0 * e * kpx); gl.uniform1f(POST.u('uBloom'), 1.0 + 2.2 * glint + 2.4 * brI * (1 - e));
   gl.uniform1f(POST.u('uMist'), .24 + .30 * brI * (1 - e) - .10 * e); gl.uniform1f(POST.u('uMistR'), 14 * kpx);
   gl.uniform1f(POST.u('uExp'), 1);
