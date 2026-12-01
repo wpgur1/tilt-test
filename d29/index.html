@@ -386,7 +386,11 @@ function drawDate() { var Wc = 512, Hc = 128, c = document.createElement('canvas
   gl.bindTexture(gl.TEXTURE_2D, texDate); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); }
 drawEng(); drawDate();
-if (document.fonts && document.fonts.load) document.fonts.load('200px "' + FONT + '"').then(function () { projA = -1; drawEng(); drawDate(); }, function () {}); 
+/* 글씨체: 글꼴 목록(스타일 파일)이 도착하기 전에 물으면 '불러올 것 없음'으로 끝나 버리므로, 진짜로 받아질 때까지 다시 물음 */
+(function () { if (!(document.fonts && document.fonts.load)) return; var tries = 0, done = false;
+  function again() { if (!done && ++tries < 60) setTimeout(ask, 350); }
+  function ask() { if (done) return; document.fonts.load('200px "' + FONT + '"', 'Hangyul Jehyuk LHG YJH 27.02.26 1/7').then(function (got) { if (done) return; if (got && got.length) { done = true; console.log('[font] ok', got[0].family, tries); projA = -1; drawEng(); drawDate(); } else again(); }, again); }
+  ask(); })(); 
 var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 var flatPl = new Float32Array(NP * 4); planes.forEach(function (p, i) { flatPl.set(p, i * 4); });
 
