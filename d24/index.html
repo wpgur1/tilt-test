@@ -42,7 +42,7 @@
 'use strict';
 var PHOTOS = ['p/1.jpg','p/2.jpg','p/3.jpg','p/4.jpg','p/5.jpg','p/6.jpg','p/7.jpg','p/8.jpg','p/9.jpg','p/10.jpg']; // 10번째는 크게 보기에서만 · 0 = 가운데 큰 면
 var FOCUS = [[.52,.37],[.54,.43],[.54,.43],[.535,.43],[.485,.44],[.50,.43],[.43,.44],[.46,.34],[.545,.43]]; // 사진마다 면 가운데에 올 자리(얼굴 쪽)
-var ZOOM = [1,1,1,1,1,1,1,1,1];
+var ZOOM = [1.115,1,1,1,1,1,1,1,1];
 
 (function () { var q = new URLSearchParams(location.search).get('fo'); if (q) { var a = q.split(',').map(Number); for (var i = 0; i < 9; i++) if (a[i * 2] > 0) FOCUS[i] = [a[i * 2], a[i * 2 + 1]]; } })();
 var cv = document.getElementById('cv'), hint = document.getElementById('hint'), msg = document.getElementById('msg');
@@ -96,13 +96,13 @@ var NP = planes.length; // 73
 /* 사진이 놓이는 면 9개 (테이블 + 큰 마름모 8) */
 var Q0 = new URLSearchParams(location.search); var rK = 0.685, yK = (hK - sC * rK) / cC;
 var fcenter = [[0, yT, 0]], fsize = [[0.80, 1.20]], fext = [[.385, .385]];
-for (k = 0; k < 8; k++) { fcenter.push(pol(rK, 45 * k, yK)); fsize.push([+Q0.get('fw') || 0.40, (+Q0.get('fw') || 0.40) * 1.5]); fext.push([.13, .26]); }   // 화면에 실제로 보이는 넓이에 사진을 맞춤
+for (k = 0; k < 8; k++) { fcenter.push(pol(rK, 45 * k, yK)); fsize.push([+Q0.get('fw') || 0.54, (+Q0.get('fw') || 0.54) * 1.5]); fext.push([.23, +Q0.get('fe') || .33]); }   // 화면에 실제로 보이는 넓이에 사진을 맞춤
 var uFC = new Float32Array(27), uFU = new Float32Array(27), uFV = new Float32Array(27), uFO = new Float32Array(18);
 function setAxes(psi) { // 다 열렸을 때 사진이 화면에서 똑바로 서도록
   var Ry = rotY(psi), RyT = rotY(-psi);
   for (var i = 0; i < 9; i++) { var n = planes[i], nS = app(Ry, n), up = [0, 0, -1], d = dot(up, nS);
     var vS = norm([up[0] - d * nS[0], up[1] - d * nS[1], up[2] - d * nS[2]]), uS = cross(vS, nS), u = app(RyT, uS), v = app(RyT, vS);
-    var f = FOCUS[i] || [.5, .5], z = Math.max(1, fext[i][0] / fsize[i][0] / Math.min(f[0], 1 - f[0]), fext[i][1] / fsize[i][1] / Math.min(f[1], 1 - f[1])) * 1.16 * (ZOOM[i] || 1);
+    var f = FOCUS[i] || [.5, .5], z = Math.max(1, fext[i][0] / fsize[i][0] / Math.min(f[0], 1 - f[0]), fext[i][1] / fsize[i][1] / Math.min(f[1], 1 - f[1])) * 1.04 * (ZOOM[i] || 1);
     uFO[i * 2] = f[0]; uFO[i * 2 + 1] = f[1];
     for (var c = 0; c < 3; c++) { uFC[i * 3 + c] = fcenter[i][c]; uFU[i * 3 + c] = u[c] / fsize[i][0] / z; uFV[i * 3 + c] = v[c] / fsize[i][1] / z; } }
 }
