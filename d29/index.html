@@ -250,7 +250,7 @@ var SCENE = prog(VS, [
 '      }',
 '      if(fi<0.5){',
 '        vec2 dq2=vec2(dot(p-uFC[0],uFU[0]),-dot(p-uFC[0],uFV[0]))/vec2(0.16,0.0267)+0.5;',
-'        if(abs(dq2.x-0.5)<0.5 && abs(dq2.y-0.5)<0.5){ vec4 dt=texture2D(uDateT,dq2); gem=mix(gem,gem*0.45,dt.g*0.55*uRsv); gem=mix(gem,vec3(1.0,0.985,0.95)*1.15,dt.r*0.92*uRsv); }',
+'        if(abs(dq2.x-0.5)<0.5 && abs(dq2.y-0.5)<0.5){ vec4 dt=texture2D(uDateT,dq2); float bl=smoothstep(0.42,0.72,dot(gem,vec3(0.333))); gem=mix(gem,mix(gem*0.45,gem*1.12+0.06,bl),dt.g*0.55*uRsv); gem=mix(gem,mix(vec3(1.0,0.985,0.95)*1.15,vec3(0.17,0.16,0.15),bl),dt.r*0.92*uRsv); }',
 '        vec2 tp=p.xz*34.0; float hd=hash(floor(tp)); vec2 fd=fract(tp)-0.5-(vec2(fract(hd*17.0),fract(hd*31.0))-0.5)*0.7;',
 '        float dust=step(0.955,hd)*smoothstep(0.075,0.02,length(fd)); float smg=smoothstep(0.55,0.85,fbm(p.xz*vec2(3.0,10.0)+2.0));',
 '        gem+=(dust*0.12+smg*0.016)*(0.5+dot(refl,vec3(0.2)))*uRsv;',
