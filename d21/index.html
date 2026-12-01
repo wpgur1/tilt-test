@@ -40,9 +40,9 @@
 <script>
 (function () {
 'use strict';
-var PHOTOS = ['p/1.jpg','p/2.jpg','p/3.jpg','p/4.jpg','p/5.jpg','p/6.jpg','p/7.jpg','p/8.jpg','p/9.jpg']; // 0 = 가운데 큰 면
-var FOCUS = [[.50,.31],[.48,.33],[.62,.31],[.42,.33],[.50,.44],[.50,.30],[.48,.30],[.50,.30],[.52,.28]]; // 사진마다 면 가운데에 올 자리(얼굴 쪽)
-var ZOOM = [1,1.15,1,1,1,1,1,1,1];
+var PHOTOS = ['p/1.jpg','p/2.jpg','p/3.jpg','p/4.jpg','p/5.jpg','p/6.jpg','p/7.jpg','p/8.jpg','p/9.jpg','p/10.jpg']; // 10번째는 크게 보기에서만 · 0 = 가운데 큰 면
+var FOCUS = [[.50,.38],[.50,.27],[.52,.30],[.50,.28],[.48,.33],[.47,.30],[.47,.30],[.45,.22],[.50,.30]]; // 사진마다 면 가운데에 올 자리(얼굴 쪽)
+var ZOOM = [1,1,1,1,1,1,1,1,1];
 
 var cv = document.getElementById('cv'), hint = document.getElementById('hint'), msg = document.getElementById('msg');
 var gl = cv.getContext('webgl', { alpha:false, antialias:false, powerPreference:'high-performance' });
