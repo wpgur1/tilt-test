@@ -23,7 +23,7 @@
   #vtrack { position:absolute; top:0; left:0; right:0; bottom:0; will-change:transform; }
   .vs { position:absolute; top:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
   .vs img { max-width:calc(100% - 92px); max-height:calc(100% - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); position:relative; will-change:transform; -webkit-user-drag:none; pointer-events:none; box-shadow:-1px -1px 0 rgba(88,78,60,.32), 1px 1px 0 rgba(255,255,255,.6), -2px -2px 4px rgba(88,78,60,.14); }
-  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#eeedea url(paper2.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
+  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#f7f6f1 url(paper3.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
   .vd { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:visible; will-change:transform; }
   #vtrack.vin { animation:vin .95s cubic-bezier(.2,.7,.15,1) both; }
   @keyframes vin { from { filter:blur(16px) brightness(1.9) saturate(.6); } 55% { filter:blur(2px) brightness(1.15) saturate(.95); } to { filter:none; } }
@@ -330,7 +330,7 @@ var POST = prog(VS2, [
 '  float am=texture2D(uTex,vU).a; vec2 pu=gl_FragCoord.xy/uPaperPx;',
 '  vec3 pa=texture2D(uPaper,pu).rgb; float big=texture2D(uPaper,pu*0.10+0.3).g; float mid=texture2D(uPaper,pu*0.37).g;',
 '  c*=1.0+(((big-0.5)*0.075+(mid-0.5)*0.040)*uTexM+((pa.r-0.5)*0.030-pa.b*0.085)*uTexA)*(1.0-am);',
-'  c*=1.0+(texture2D(uPaperI,gl_FragCoord.xy/uPaperIPx).r-0.933)*1.5*uTexA*(1.0-am);',
+'  c*=1.0+(texture2D(uPaperI,gl_FragCoord.xy/uPaperIPx).r-0.969)*1.5*uTexA*(1.0-am);',
 '  c*=uExp; c=c/(1.0+0.20*c)*1.10;',
 '  c=mix(c,vec3(0.58,0.74,0.73),0.055);',
 '  c=mix(c,vec3(0.86,0.90,0.89),uFog*(0.55+0.25*dot(s,s)));',
@@ -340,8 +340,8 @@ var POST = prog(VS2, [
 '  c+=(hash(gl_FragCoord.xy)-0.5)*0.006;',
 '  gl_FragColor=vec4(c,1.0); }'].join('\n'));
 
-var texPaperI = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([238, 238, 238]));
-(function () { var im = new Image(); im.onload = function () { gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }; im.src = 'paper2.jpg'; })();
+var texPaperI = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([247, 247, 247]));
+(function () { var im = new Image(); im.onload = function () { gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }; im.src = 'paper3.jpg'; })();
 var texPaper = gl.createTexture(); (function () { var N = 256, d = new Uint8Array(N * N * 4);
   function tn(n) { var g = new Float32Array(n * n); for (var i = 0; i < n * n; i++) g[i] = Math.random();
     return function (x, y) { var fx = x / N * n, fy = y / N * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
@@ -541,15 +541,15 @@ function vLayout(anim) { vtrack.style.transition = anim ? 'transform .32s cubic-
 function vGo(i) { var dir = i > vi ? 1 : -1; vSettle(); vS = 1; vX = vY = vDragY = 0; vDrag = 0; vPend = dir; vOff = -dir; vLoad(vi + dir * 2); vZk = ''; vLayout(true); vSetT = setTimeout(vSettle, 340); }
 var vg = document.getElementById('vg'), vTimer = 0;
 /* 사진을 감싸는 엠보: 도드라진 띠 한 줄 + 네 점 꽃무늬 줄 */
-var vp = document.getElementById('vp'), NS = 'http://www.w3.org/2000/svg', vSv = [], vZk = '', vOp = -1, PAPER = '#eeedea', MINT = '#86a9a7', tcM = document.querySelector('meta[name=theme-color]');
+var vp = document.getElementById('vp'), NS = 'http://www.w3.org/2000/svg', vSv = [], vZk = '', vOp = -1, PAPER = '#f7f6f1', MINT = '#86a9a7', tcM = document.querySelector('meta[name=theme-color]');
 vn.style.fontFamily = "'" + FONT + "', cursive";
-function vSkin(on) { var c = on ? PAPER : MINT; if (tcM) tcM.setAttribute('content', c); document.documentElement.style.background = document.body.style.background = on ? PAPER + ' url(paper2.jpg) 0 0 / 512px 512px repeat' : (Q.get('frame') ? '#222' : ''); }
+function vSkin(on) { var c = on ? PAPER : MINT; if (tcM) tcM.setAttribute('content', c); document.documentElement.style.background = document.body.style.background = on ? PAPER + ' url(paper3.jpg) 0 0 / 512px 512px repeat' : (Q.get('frame') ? '#222' : ''); }
 function vDeco(i) { var im = slides[i]; if (!im || !im.offsetWidth) return; var bx = im.parentNode, W_ = bx.clientWidth, H_ = bx.clientHeight, x = im.offsetLeft, y = im.offsetTop, w = im.offsetWidth, h = im.offsetHeight, key = [W_, H_, x, y, w, h].join(',');
   var sv = bx.querySelector('.vd'); if (!sv) { sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'vd'); bx.insertBefore(sv, im); vSv[i] = sv; } if (i === vi) { vn.style.top = (y + h + 49) + 'px'; vn.style.transformOrigin = '50% ' + (H_ / 2 - (y + h + 49)) + 'px'; } if (sv.dataset.k === key) return; sv.dataset.k = key; sv.setAttribute('viewBox', '0 0 ' + W_ + ' ' + H_);
   var o = '', g = 9, fid = 'em' + i;
   o += '<defs><filter id="' + fid + '" filterUnits="userSpaceOnUse" x="0" y="0" width="' + W_ + '" height="' + H_ + '" color-interpolation-filters="sRGB">'
     + '<feOffset in="SourceAlpha" dx="-.75" dy="-.75" result="a"/><feComposite in="a" in2="SourceAlpha" operator="out" result="am"/><feFlood flood-color="#fff" flood-opacity=".62"/><feComposite in2="am" operator="in" result="hi"/>'
-    + '<feOffset in="SourceAlpha" dx=".75" dy=".75" result="b"/><feComposite in="b" in2="SourceAlpha" operator="out" result="bm"/><feFlood flood-color="#4e4636" flood-opacity=".26"/><feComposite in2="bm" operator="in" result="sh"/>'
+    + '<feOffset in="SourceAlpha" dx=".75" dy=".75" result="b"/><feComposite in="b" in2="SourceAlpha" operator="out" result="bm"/><feFlood flood-color="#4e4636" flood-opacity=".30"/><feComposite in2="bm" operator="in" result="sh"/>'
     + '<feFlood flood-color="#fff" flood-opacity=".10"/><feComposite in2="SourceAlpha" operator="in" result="top"/>'
     + '<feMerge><feMergeNode in="sh"/><feMergeNode in="hi"/><feMergeNode in="top"/></feMerge><feGaussianBlur stdDeviation=".28"/></filter></defs><g filter="url(#' + fid + ')">';
   o += '<rect x="' + (x - g) + '" y="' + (y - g) + '" width="' + (w + 2 * g) + '" height="' + (h + 2 * g) + '" fill="none" stroke="#000" stroke-width="2.4"/>';
