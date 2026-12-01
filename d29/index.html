@@ -752,7 +752,7 @@ window.__dbg = function () { return { scale:scale, FW:FW, FH:FH, stage:stage }; 
 })();
 
 /* 카카오톡 공유 카드: 등록된 주소(나눠 줄 주소)에서만 단추가 보임 */
-(function () { var KEY = '16fe233326ed680d06910be930ba633b', b = document.getElementById('shr'), ok = false, U = location.origin + '/';
+(function () { var KEY = '60b12a5dda0207823b94d99cd8600ed7', b = document.getElementById('shr'), ok = false, U = location.origin + '/';
   if (!/netlify\.app$/.test(location.hostname) && !/[?&]shr=/.test(location.search)) return;
   var sc = document.createElement('script'); sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.9/kakao.min.js'; sc.integrity = 'sha384-JpLApTkB8lPskhVMhT+m5Ln8aHlnS0bsIexhaak0jOhAkMYedQoVghPfSpjNi9K1'; sc.crossOrigin = 'anonymous'; sc.async = true;
   sc.onload = function () { try { if (!window.Kakao.isInitialized()) window.Kakao.init(KEY); ok = true; b.style.display = 'flex'; } catch (er) { console.log('[share] init', er && er.message); } };
