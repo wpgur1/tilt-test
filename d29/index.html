@@ -16,6 +16,8 @@
   canvas { position:fixed; top:0; left:0; right:0; bottom:0; width:100%; height:100%; display:block; }
   #shr { position:fixed; top:calc(14px + env(safe-area-inset-top)); right:14px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.14); color:#fff; display:none; align-items:center; justify-content:center; padding:0; z-index:6; opacity:0; transition:opacity .5s ease; -webkit-tap-highlight-color:transparent; }
   #shr.on { opacity:.9; }
+  #bgm { position:fixed; top:calc(14px + env(safe-area-inset-top)); left:14px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.14); color:#fff; display:none; align-items:center; justify-content:center; padding:0; z-index:25; opacity:.85; transition:color .4s ease, border-color .4s ease, opacity .4s ease; -webkit-tap-highlight-color:transparent; }
+  #bgm.show { display:flex; } #bgm.dark { color:#77726a; border-color:rgba(119,114,106,.4); background:rgba(255,255,255,.3); } #bgm .off { display:none; } #bgm.mute .off { display:block; } #bgm.mute { opacity:.6; }
   #hint { position:fixed; left:0; right:0; bottom:calc(9vh + env(safe-area-inset-bottom)); text-align:center;
     font-size:13px; letter-spacing:.42em; text-indent:.42em; opacity:0; transition:opacity 1.2s ease; pointer-events:none;
     text-shadow:0 0 12px rgba(40,55,52,.5); }
@@ -25,7 +27,7 @@
   #vtrack { position:absolute; top:0; left:0; right:0; bottom:0; will-change:transform; }
   .vs { position:absolute; top:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
   .vs img { max-width:calc(100% - 92px); max-height:calc(100% - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); position:relative; will-change:transform; -webkit-user-drag:none; pointer-events:none; box-shadow:-1px -1px 0 rgba(88,78,60,.16), 1px 1px 0 rgba(255,255,255,.6), -2px -2px 4px rgba(88,78,60,.07); }
-  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#fdfcfa url(paper5.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
+  #vp { position:absolute; top:0; left:0; right:0; bottom:0; background:#fdfdfc url(paper6.jpg) 0 0 / 512px 512px repeat; will-change:transform; }
   .vd { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:visible; will-change:transform; }
   #vtrack.vin { animation:vin .95s cubic-bezier(.2,.7,.15,1) both; }
   @keyframes vin { from { filter:blur(16px) brightness(1.9) saturate(.6); } 55% { filter:blur(2px) brightness(1.15) saturate(.95); } to { filter:none; } }
@@ -41,6 +43,7 @@
 <body>
 <canvas id="cv"></canvas>
 <div id="hint">화면을 눌러 축하해주세요</div>
+<button id="bgm" aria-label="배경 음악 켜고 끄기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/><path class="off" d="M4 4l16 16"/></svg></button>
 <button id="shr" aria-label="카카오톡으로 공유"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 7.5 12 3.5l4 4"/><path d="M6 11.5v7.5h12v-7.5"/></svg></button>
 <div id="msg"></div>
 <div id="vw"><div id="vp"></div><div id="vtrack"></div><div id="vg"></div><button id="vx" aria-label="닫기">×</button><div id="vn"></div></div>
@@ -344,7 +347,7 @@ var POST = prog(VS2, [
 '  gl_FragColor=vec4(c,1.0); }'].join('\n'));
 
 var texPaperI = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([253, 253, 253]));
-(function () { var im = new Image(); im.onload = function () { gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }; im.src = 'paper5.jpg'; })();
+(function () { var im = new Image(); im.onload = function () { gl.bindTexture(gl.TEXTURE_2D, texPaperI); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }; im.src = 'paper6.jpg'; })();
 var texPaper = gl.createTexture(); (function () { var N = 256, d = new Uint8Array(N * N * 4);
   function tn(n) { var g = new Float32Array(n * n); for (var i = 0; i < n * n; i++) g[i] = Math.random();
     return function (x, y) { var fx = x / N * n, fy = y / N * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
@@ -550,9 +553,9 @@ function vLayout(anim) { vtrack.style.transition = anim ? 'transform .32s cubic-
 function vGo(i) { var dir = i > vi ? 1 : -1; vSettle(); vS = 1; vX = vY = vDragY = 0; vDrag = 0; vPend = dir; vOff = -dir; vLoad(vi + dir * 2); vZk = ''; vLayout(true); vSetT = setTimeout(vSettle, 340); }
 var vg = document.getElementById('vg'), vTimer = 0;
 /* 사진을 감싸는 엠보: 도드라진 띠 한 줄 + 네 점 꽃무늬 줄 */
-var vp = document.getElementById('vp'), NS = 'http://www.w3.org/2000/svg', vSv = [], vZk = '', vOp = -1, PAPER = '#fdfcfa', MINT = '#86a9a7', tcM = document.querySelector('meta[name=theme-color]');
+var vp = document.getElementById('vp'), NS = 'http://www.w3.org/2000/svg', vSv = [], vZk = '', vOp = -1, PAPER = '#fdfdfc', MINT = '#86a9a7', tcM = document.querySelector('meta[name=theme-color]');
 vn.style.fontFamily = "'" + NUMF + "', '" + FONT + "', cursive";
-function vSkin(on) { var c = on ? PAPER : MINT; if (tcM) tcM.setAttribute('content', c); document.documentElement.style.background = document.body.style.background = on ? PAPER + ' url(paper5.jpg) 0 0 / 512px 512px repeat' : (Q.get('frame') ? '#222' : ''); }
+function vSkin(on) { var c = on ? PAPER : MINT; if (tcM) tcM.setAttribute('content', c); document.documentElement.style.background = document.body.style.background = on ? PAPER + ' url(paper6.jpg) 0 0 / 512px 512px repeat' : (Q.get('frame') ? '#222' : ''); }
 function vDeco(i) { var im = slides[i]; if (!im || !im.offsetWidth) return; var bx = im.parentNode, W_ = bx.clientWidth, H_ = bx.clientHeight, x = im.offsetLeft, y = im.offsetTop, w = im.offsetWidth, h = im.offsetHeight, key = [W_, H_, x, y, w, h].join(',');
   var sv = bx.querySelector('.vd'); if (!sv) { sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'vd'); bx.insertBefore(sv, im); vSv[i] = sv; } if (i === vi) { vn.style.top = (y + h + 49) + 'px'; vn.style.transformOrigin = '50% ' + (H_ / 2 - (y + h + 49)) + 'px'; } if (sv.dataset.k === key) return; sv.dataset.k = key; sv.setAttribute('viewBox', '0 0 ' + W_ + ' ' + H_);
   var o = '', g = 9, fid = 'em' + i;
@@ -767,6 +770,18 @@ window.__dbg = function () { return { scale:scale, FW:FW, FH:FH, stage:stage }; 
     try { window.Kakao.Share.sendDefault({ objectType:'feed',
       content:{ title:'한결 ♡ 제혁 결혼합니다', description:'27.02.26', imageUrl:U + 'share.jpg', imageWidth:800, imageHeight:1000, link:{ mobileWebUrl:U, webUrl:U } },
       buttons:[{ title:'모바일청첩장', link:{ mobileWebUrl:U, webUrl:U } }] }); } catch (er) { console.log('[share] send', er && er.message); } });
+})();
+
+/* 배경 음악: 브라우저가 누르기 전에는 소리를 못 내게 하므로 첫 누름에 시작. 왼쪽 위 단추로 켜고 끔 */
+(function () { var b = document.getElementById('bgm'), au = new Audio(), want = true, started = false; au.src = 'bgm.m4a'; au.loop = true; au.preload = 'none'; au.volume = 0;
+  var fT = 0; function fade(to, then) { clearInterval(fT); fT = setInterval(function () { var v = au.volume + (to > au.volume ? .04 : -.06); if ((to > au.volume && v >= to) || (to <= au.volume && v <= to)) { au.volume = to; clearInterval(fT); if (then) then(); } else au.volume = Math.max(0, Math.min(1, v)); }, 60); }
+  function play() { var pr = au.play(); if (pr && pr.then) pr.then(function () { started = true; b.classList.add('show'); b.classList.remove('mute'); fade(.7); }, function () {}); }
+  function first() { if (started || !want) return; play(); }
+  window.addEventListener('pointerup', first, true); window.addEventListener('touchend', first, true); window.addEventListener('click', first, true);
+  b.addEventListener('pointerup', function (e) { e.stopPropagation(); }, true);
+  b.addEventListener('click', function (e) { e.stopPropagation(); if (!started) { want = true; play(); return; } want = !want; if (want) { b.classList.remove('mute'); au.play(); fade(.7); } else { b.classList.add('mute'); fade(0, function () { au.pause(); }); } });
+  document.addEventListener('visibilitychange', function () { if (!started) return; if (document.hidden) au.pause(); else if (want) { au.play(); } });
+  setInterval(function () { var vo = window.__vw ? window.__vw().open : false; if (b.classList.contains('dark') !== vo) b.classList.toggle('dark', vo); }, 250);
 })();
 </script>
 </body>
