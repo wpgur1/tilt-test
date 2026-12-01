@@ -15,8 +15,8 @@
     overscroll-behavior:none; touch-action:none; user-select:none; -webkit-user-select:none; }
   canvas { position:fixed; top:0; left:0; right:0; bottom:0; width:100%; height:100%; display:block; }
   #shr { position:fixed; top:calc(14px + env(safe-area-inset-top)); right:14px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.14); color:#fff; display:none; align-items:center; justify-content:center; padding:0; z-index:25; opacity:0; transition:opacity .5s ease, color .4s ease, border-color .4s ease; -webkit-tap-highlight-color:transparent; }
-  #crd { position:fixed; right:14px; bottom:calc(12px + env(safe-area-inset-bottom)); text-align:right; font:italic 9.5px/1.45 Georgia,'Times New Roman',serif; letter-spacing:.03em; color:#fff; opacity:0; transition:opacity .8s ease; pointer-events:none; z-index:5; text-shadow:0 0 6px rgba(40,70,68,.35); }
-  #crd.on { opacity:.62; }
+  #crd { position:fixed; right:14px; bottom:calc(12px + env(safe-area-inset-bottom)); text-align:right; font:italic 9.5px/1.45 Georgia,'Times New Roman',serif; letter-spacing:.03em; color:#fff; opacity:0; transition:opacity .6s ease, color .4s ease; pointer-events:none; z-index:25; text-shadow:0 0 6px rgba(40,70,68,.35); }
+  #crd.on { opacity:.62; } #crd.dark { color:#77726a; text-shadow:none; } #crd.dark.on { opacity:.8; }
   #shr.on { opacity:.9; } #shr.dark { color:#77726a; border-color:rgba(119,114,106,.4); background:rgba(255,255,255,.3); }
   #bgm { position:fixed; top:calc(14px + env(safe-area-inset-top)); left:14px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.14); color:#fff; display:none; align-items:center; justify-content:center; padding:0; z-index:25; opacity:.85; transition:color .4s ease, border-color .4s ease, opacity .4s ease; -webkit-tap-highlight-color:transparent; }
   #bgm { display:flex; } #bgm.dark { color:#77726a; border-color:rgba(119,114,106,.4); background:rgba(255,255,255,.3); } #bgm .off { display:none; } #bgm.mute .off { display:block; } #bgm.mute { opacity:.6; }
@@ -795,7 +795,7 @@ window.__dbg = function () { return { scale:scale, FW:FW, FH:FH, stage:stage }; 
 })();
 
 /* 만든 사람 자막: 반지 화면에서만 */
-(function () { var c = document.getElementById('crd'); setInterval(function () { var on = !!window.__dbg && window.__dbg().stage === 0 && !(window.__vw && window.__vw().open); if (c.classList.contains('on') !== on) c.classList.toggle('on', on); }, 300); })();
+(function () { var c = document.getElementById('crd'), pv = false, hold = 0; setInterval(function () { var st = window.__dbg ? window.__dbg().stage : -1, vo = !!(window.__vw && window.__vw().open), on = vo || st === 0 || st === 2; if (vo !== pv) { pv = vo; hold = Date.now() + 900; } if (Date.now() < hold) on = false; else if (c.classList.contains('dark') !== vo) c.classList.toggle('dark', vo); if (c.classList.contains('on') !== on) c.classList.toggle('on', on); }, 150); })();
 </script>
 </body>
 </html>
