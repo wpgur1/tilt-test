@@ -753,11 +753,11 @@ window.__dbg = function () { return { scale:scale, FW:FW, FH:FH, stage:stage }; 
 
 /* 카카오톡 공유 카드: 등록된 주소(나눠 줄 주소)에서만 단추가 보임 */
 (function () { var KEY = '16fe233326ed680d06910be930ba633b', b = document.getElementById('shr'), ok = false, U = location.origin + '/';
-  if (!/netlify\.app$/.test(location.hostname) && !Q.get('shr')) return;
+  if (!/netlify\.app$/.test(location.hostname) && !/[?&]shr=/.test(location.search)) return;
   var sc = document.createElement('script'); sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.9/kakao.min.js'; sc.integrity = 'sha384-JpLApTkB8lPskhVMhT+m5Ln8aHlnS0bsIexhaak0jOhAkMYedQoVghPfSpjNi9K1'; sc.crossOrigin = 'anonymous'; sc.async = true;
   sc.onload = function () { try { if (!window.Kakao.isInitialized()) window.Kakao.init(KEY); ok = true; b.style.display = 'flex'; } catch (er) { console.log('[share] init', er && er.message); } };
   document.head.appendChild(sc);
-  setInterval(function () { var on = ok && stage === 0 && !viewerOpen; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.style.pointerEvents = on ? 'auto' : 'none'; } }, 250);
+  setInterval(function () { var st = window.__dbg ? window.__dbg().stage : -1, vo = window.__vw ? window.__vw().open : false, on = ok && st === 0 && !vo; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.style.pointerEvents = on ? 'auto' : 'none'; } }, 250);
   b.addEventListener('click', function (e) { e.stopPropagation(); if (!ok) return;
     try { window.Kakao.Share.sendDefault({ objectType:'feed',
       content:{ title:'한결 ♡ 제혁 결혼합니다', description:'27.02.26', imageUrl:U + 'share.jpg', imageWidth:800, imageHeight:1000, link:{ mobileWebUrl:U, webUrl:U } },
